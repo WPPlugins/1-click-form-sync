@@ -1,0 +1,370 @@
+/* 1 Click Form Sync Premium Admin Interface CSS */
+
+.oneclickformsync-admin-wrap {
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --bg-card: #ffffff;
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --border-color: #e5e7eb;
+    --radius: 8px;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+
+    margin: 20px 20px 0 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    color: var(--text-main);
+}
+
+.oneclickformsync-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    padding: 24px;
+    border-radius: var(--radius);
+    color: #ffffff;
+    box-shadow: var(--shadow);
+}
+
+.oneclickformsync-header h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.oneclickformsync-header p {
+    margin: 4px 0 0 0;
+    opacity: 0.9;
+    font-size: 14px;
+}
+
+.oneclickformsync-nav-container {
+    margin-bottom: 20px;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.oneclickformsync-nav-tab {
+    display: inline-block;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s ease;
+}
+
+.oneclickformsync-nav-tab:hover {
+    color: var(--primary);
+}
+
+.oneclickformsync-nav-tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+.oneclickformsync-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.oneclickformsync-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.oneclickformsync-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+}
+
+.oneclickformsync-card h3 {
+    margin: 0 0 12px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.oneclickformsync-stat-val {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1;
+    margin-bottom: 8px;
+}
+
+.oneclickformsync-stat-lbl {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.oneclickformsync-card-form label {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.oneclickformsync-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    font-size: 14px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s ease;
+}
+
+.oneclickformsync-input:focus {
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.oneclickformsync-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.oneclickformsync-btn-primary {
+    background-color: var(--primary);
+    color: #ffffff;
+}
+
+.oneclickformsync-btn-primary:hover {
+    background-color: var(--primary-hover);
+    color: #ffffff;
+}
+
+.oneclickformsync-btn-secondary {
+    background-color: #ffffff;
+    border-color: var(--border-color);
+    color: var(--text-main);
+}
+
+.oneclickformsync-btn-secondary:hover {
+    background-color: #f9fafb;
+    border-color: #d1d5db;
+}
+
+.oneclickformsync-btn-danger {
+    background-color: var(--danger);
+    color: #ffffff;
+}
+
+.oneclickformsync-btn-danger:hover {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+
+.oneclickformsync-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.oneclickformsync-badge-success {
+    background-color: #ecfdf5;
+    color: var(--success);
+}
+
+.oneclickformsync-badge-error {
+    background-color: #fef2f2;
+    color: var(--danger);
+}
+
+.oneclickformsync-badge-warning {
+    background-color: #fffbeb;
+    color: var(--warning);
+}
+
+.oneclickformsync-table-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.oneclickformsync-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+
+.oneclickformsync-table th {
+    background-color: #f9fafb;
+    border-bottom: 1px solid var(--border-color);
+    padding: 12px 16px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.oneclickformsync-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+}
+
+.oneclickformsync-table tr:last-child td {
+    border-bottom: none;
+}
+
+.oneclickformsync-table tr:hover td {
+    background-color: #f9fafb;
+}
+
+.oneclickformsync-alert {
+    padding: 16px;
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    border-left: 4px solid transparent;
+}
+
+.oneclickformsync-alert-success {
+    background-color: #ecfdf5;
+    border-left-color: var(--success);
+    color: #065f46;
+}
+
+.oneclickformsync-alert-error {
+    background-color: #fef2f2;
+    border-left-color: var(--danger);
+    color: #991b1b;
+}
+
+.oneclickformsync-alert-warning {
+    background-color: #fffbeb;
+    border-left-color: var(--warning);
+    color: #92400e;
+}
+
+.oneclickformsync-guide-step {
+    display: flex;
+    margin-bottom: 20px;
+}
+
+.oneclickformsync-guide-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--primary);
+    color: #ffffff;
+    font-weight: 700;
+    margin-right: 16px;
+    flex-shrink: 0;
+}
+
+.oneclickformsync-guide-text h4 {
+    margin: 0 0 6px 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.oneclickformsync-guide-text p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.oneclickformsync-status-check {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.oneclickformsync-status-check:last-child {
+    border-bottom: none;
+}
+
+.oneclickformsync-status-label {
+    font-weight: 600;
+}
+
+.oneclickformsync-status-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+/* Collapsible Payload Disclosure */
+.oneclickformsync-payload-details {
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.oneclickformsync-payload-summary {
+    cursor: pointer;
+    user-select: none;
+    background: #f9fafb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    outline: none;
+    transition: background-color 0.15s ease;
+    list-style: none;
+}
+
+.oneclickformsync-payload-summary::-webkit-details-marker {
+    display: none;
+}
+
+.oneclickformsync-payload-summary:hover {
+    background-color: #f3f4f6;
+}
+
+.oneclickformsync-payload-details[open] .oneclickformsync-payload-arrow {
+    transform: rotate(90deg);
+}
+
+.oneclickformsync-payload-details[open] .oneclickformsync-payload-summary {
+    border-bottom: 1px solid var(--border-color);
+}
+
+.oneclickformsync-payload-arrow {
+    transition: transform 0.2s ease;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.oneclickformsync-payload-content {
+    background: #f8f9fa;
+    font-family: monospace;
+    overflow-x: auto;
+}
+

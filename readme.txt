@@ -5,11 +5,11 @@ Tags: elementor, google sheets, wpforms, forms, sync
 Requires at least: 6.4
 Tested up to: 7.0.4
 Requires PHP: 8.0
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Send Elementor Pro Forms and WPForms submissions to Google Sheets with automatic field mapping and background retry queue.
+Sync Elementor Pro Forms, WPForms & Gravity Forms to Google Sheets with 1-click OAuth, smart field mapping, and background retry queue.
 
 == Description ==
 
@@ -79,6 +79,9 @@ Yes. Credentials are encrypted using industry-standard AES-256-GCM / Libsodium e
 
 == Changelog ==
 
+= 1.0.2 =
+* Excluded multi-step form step elements, reCAPTCHA, honeypot, and structural fields from Google Sheets exports to prevent blank columns.
+
 = 1.0.1 =
 * Fixed PSR-4 autoloader resolution on clean WordPress installations.
 * Added native autoloader fallback for class OneClickFormSync\Core\Activator.
@@ -89,6 +92,9 @@ Yes. Credentials are encrypted using industry-standard AES-256-GCM / Libsodium e
 * Added automatic field mapping, OAuth 2.0 authentication, and background retry queue.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Prevents multi-step form step elements and reCAPTCHA fields from creating blank columns in Google Sheets. Recommended upgrade for all users.
 
 = 1.0.1 =
 Fixes plugin activation autoloader resolution. Recommended upgrade for all users.

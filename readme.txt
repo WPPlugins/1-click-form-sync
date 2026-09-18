@@ -5,7 +5,7 @@ Tags: elementor, google sheets, wpforms, forms, sync
 Requires at least: 6.4
 Tested up to: 7.0.4
 Requires PHP: 8.0
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,12 +79,19 @@ Yes. Credentials are encrypted using industry-standard AES-256-GCM / Libsodium e
 
 == Changelog ==
 
+= 1.0.1 =
+* Fixed PSR-4 autoloader resolution on clean WordPress installations.
+* Added native autoloader fallback for class OneClickFormSync\Core\Activator.
+
 = 1.0.0 =
 * Initial release of 1 Click Form Sync for Elementor Forms, WPForms, and Google Sheets.
 * Integrated Elementor Pro Forms and WPForms form provider support.
 * Added automatic field mapping, OAuth 2.0 authentication, and background retry queue.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Fixes plugin activation autoloader resolution. Recommended upgrade for all users.
 
 = 1.0.0 =
 Initial release. Upgrade to get seamless Google Sheets integration for Elementor Pro and WPForms.

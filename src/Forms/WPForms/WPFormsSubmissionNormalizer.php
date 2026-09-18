@@ -30,11 +30,38 @@ class WPFormsSubmissionNormalizer
         $formId    = (string)($formData['id'] ?? '');
         $formName  = (string)($formData['settings']['form_title'] ?? '');
 
+        $ignoredTypes = [
+            'pagebreak',
+            'html',
+            'divider',
+            'captcha',
+            'recaptcha',
+            'turnstile',
+            'hcaptcha',
+            'step',
+        ];
+
         $fields = [];
         foreach ($rawFields as $fieldId => $fieldData) {
-            $id    = (string)($fieldData['id'] ?? $fieldId);
-            $label = (string)($fieldData['name'] ?? $id);
-            $value = $fieldData['value'] ?? '';
+            if (is_object($fieldData)) {
+                $type  = strtolower(trim((string)($fieldData->type ?? $fieldData->field_type ?? '')));
+                $id    = (string)($fieldData->id ?? $fieldId);
+                $label = (string)($fieldData->name ?? $fieldData->title ?? $fieldData->label ?? $id);
+                $value = $fieldData->value ?? '';
+            } else {
+                $type  = strtolower(trim((string)($fieldData['type'] ?? $fieldData['field_type'] ?? '')));
+                $id    = (string)($fieldData['id'] ?? $fieldId);
+                $label = (string)($fieldData['name'] ?? $fieldData['title'] ?? $fieldData['label'] ?? $id);
+                $value = $fieldData['value'] ?? '';
+            }
+
+            if (!empty($type) && in_array($type, $ignoredTypes, true)) {
+                continue;
+            }
+
+            if (empty($type) && (strtolower(trim($id)) === 'step' || strtolower(trim($label)) === 'step')) {
+                continue;
+            }
 
             $fields[] = new SubmissionField($id, $label, $value);
         }

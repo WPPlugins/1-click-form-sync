@@ -41,10 +41,40 @@ class ElementorSubmissionNormalizer
             $formName  = (string)($record['form_name'] ?? '');
         }
 
+        $ignoredTypes = [
+            'step',
+            'recaptcha',
+            'recaptcha_v3',
+            'honeypot',
+            'turnstile',
+            'akismet',
+            'html',
+            'button',
+            'submit',
+        ];
+
         foreach ($rawFields as $fieldId => $fieldData) {
-            $id    = (string)($fieldData['id'] ?? $fieldId);
-            $label = (string)($fieldData['title'] ?? $id);
-            $value = $fieldData['value'] ?? '';
+            if (is_object($fieldData)) {
+                $type  = strtolower(trim((string)($fieldData->type ?? $fieldData->field_type ?? '')));
+                $id    = (string)($fieldData->id ?? $fieldId);
+                $label = (string)($fieldData->title ?? $fieldData->label ?? $id);
+                $value = $fieldData->value ?? '';
+            } else {
+                $type  = strtolower(trim((string)($fieldData['type'] ?? $fieldData['field_type'] ?? '')));
+                $id    = (string)($fieldData['id'] ?? $fieldId);
+                $label = (string)($fieldData['title'] ?? $fieldData['label'] ?? $id);
+                $value = $fieldData['value'] ?? '';
+            }
+
+            // Exclude structural/utility fields (multi-step dividers, captchas, honeypots, etc.).
+            if (!empty($type) && in_array($type, $ignoredTypes, true)) {
+                continue;
+            }
+
+            // Fallback filter if type isn't set, but field ID or title equals 'step'.
+            if (empty($type) && (strtolower(trim($id)) === 'step' || strtolower(trim($label)) === 'step')) {
+                continue;
+            }
 
             $fields[] = new SubmissionField($id, $label, $value);
         }

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/wp-admin/admin.php?page=1-click-form-sync",
+  "preferredVersions": {
+    "php": "8.2",
+    "wp": "latest"
+  },
+  "steps": [
+    {
+      "step": "login"
+    },
+    {
+      "step": "installPlugin",
+      "pluginZipFile": {
+        "resource": "wordpress.org/plugins",
+        "slug": "1-click-form-sync"
+      }
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "1-click-form-sync/1-click-form-sync.php"
+    }
+  ]
+}

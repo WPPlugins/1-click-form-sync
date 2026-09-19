@@ -188,7 +188,7 @@ class HeaderManager
             case 404:
                 throw new SpreadsheetNotFoundException(esc_html($message));
             case 400:
-                if (str_contains($message, 'Unable to parse range') || str_contains($message, 'not found')) {
+                if (strpos($message, 'Unable to parse range') !== false || strpos($message, 'not found') !== false) {
                     throw new WorksheetNotFoundException(esc_html($message));
                 }
                 throw new Exception(esc_html($message));

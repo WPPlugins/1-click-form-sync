@@ -84,7 +84,7 @@ class AdminServiceProvider extends ServiceProvider
 
         // Enqueue plugin stylesheet on plugin pages.
         add_action('admin_enqueue_scripts', function (string $hook) {
-            if (str_contains($hook, '1-click-form-sync')) {
+            if (strpos($hook, '1-click-form-sync') !== false) {
                 $this->container->get(AdminController::class)->enqueueAssets();
             }
         });

@@ -15,7 +15,8 @@ class SubmissionField
 {
     private string $id;
     private string $label;
-    private mixed $value;
+    /** @var mixed */
+    private $value;
 
     /**
      * SubmissionField constructor.
@@ -24,7 +25,7 @@ class SubmissionField
      * @param string $label Field Label.
      * @param mixed $value Submitted value.
      */
-    public function __construct(string $id, string $label, mixed $value)
+    public function __construct(string $id, string $label, $value)
     {
         $this->id = $id;
         $this->label = $label;
@@ -41,7 +42,10 @@ class SubmissionField
         return $this->label;
     }
 
-    public function getValue(): mixed
+    /**
+     * @return mixed
+     */
+    public function getValue()
     {
         return $this->value;
     }

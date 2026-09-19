@@ -34,7 +34,7 @@ class Container
      * @param mixed $concrete
      * @return void
      */
-    public function set(string $id, mixed $concrete = null): void
+    public function set(string $id, $concrete = null): void
     {
         if ($concrete === null) {
             $concrete = $id;
@@ -49,7 +49,7 @@ class Container
      * @return mixed
      * @throws Exception If dependency cannot be resolved.
      */
-    public function get(string $id): mixed
+    public function get(string $id)
     {
         if (isset($this->instances[$id])) {
             return $this->instances[$id];
@@ -97,7 +97,7 @@ class Container
      * @return mixed
      * @throws Exception
      */
-    private function resolve(string $class): mixed
+    private function resolve(string $class)
     {
         $reflector = new ReflectionClass($class);
 

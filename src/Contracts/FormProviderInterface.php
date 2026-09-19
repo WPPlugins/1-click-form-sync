@@ -51,7 +51,7 @@ interface FormProviderInterface
      * @return NormalizedSubmission
      */
     public function normalizeSubmission(
-        mixed $submission,
+        $submission,
         array $settings
     ): NormalizedSubmission;
 }

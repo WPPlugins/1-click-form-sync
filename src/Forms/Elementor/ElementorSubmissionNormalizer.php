@@ -23,7 +23,7 @@ class ElementorSubmissionNormalizer
      * @param string $customParamsString Comma-separated list of custom query parameters to track.
      * @return NormalizedSubmission
      */
-    public function normalize(mixed $record, string $customParamsString = ''): NormalizedSubmission
+    public function normalize($record, string $customParamsString = ''): NormalizedSubmission
     {
         $fields = [];
         $formId = '';

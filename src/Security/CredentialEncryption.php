@@ -80,7 +80,7 @@ class CredentialEncryption implements EncryptionInterface
         $key = $this->getEncryptionKey();
 
         // Check if Sodium encrypted.
-        if (str_starts_with($decoded, 'sodium:')) {
+        if (strpos($decoded, 'sodium:') === 0) {
             if (!function_exists('sodium_crypto_secretbox') || !extension_loaded('sodium')) {
                 // If sodium is no longer available, we cannot decrypt sodium-encrypted values.
                 return '';
@@ -94,7 +94,7 @@ class CredentialEncryption implements EncryptionInterface
         }
 
         // Check if OpenSSL encrypted.
-        if (str_starts_with($decoded, 'openssl:')) {
+        if (strpos($decoded, 'openssl:') === 0) {
             if (!extension_loaded('openssl')) {
                 return '';
             }

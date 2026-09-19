@@ -19,7 +19,7 @@ class ValueSanitizer
      * @param mixed $value
      * @return string Sanitized cell value.
      */
-    public function sanitize(mixed $value): string
+    public function sanitize($value): string
     {
         if (is_array($value)) {
             // Flatten arrays (e.g., checkboxes, multi-selects) into comma-separated text.

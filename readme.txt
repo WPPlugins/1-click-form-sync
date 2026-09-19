@@ -5,7 +5,7 @@ Tags: elementor, google sheets, wpforms, forms, sync
 Requires at least: 6.4
 Tested up to: 7.0.4
 Requires PHP: 8.0
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,6 +79,9 @@ Yes. Credentials are encrypted using industry-standard AES-256-GCM / Libsodium e
 
 == Changelog ==
 
+= 1.0.3 =
+* Registered missing Settings admin page (1-click-form-sync-settings) for Custom Google Credentials configuration.
+
 = 1.0.2 =
 * Excluded multi-step form step elements, reCAPTCHA, honeypot, and structural fields from Google Sheets exports to prevent blank columns.
 
@@ -92,6 +95,9 @@ Yes. Credentials are encrypted using industry-standard AES-256-GCM / Libsodium e
 * Added automatic field mapping, OAuth 2.0 authentication, and background retry queue.
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+Fixes Settings page access for configuring Custom Google OAuth credentials. Recommended upgrade for all users.
 
 = 1.0.2 =
 Prevents multi-step form step elements and reCAPTCHA fields from creating blank columns in Google Sheets. Recommended upgrade for all users.

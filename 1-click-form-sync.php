@@ -3,7 +3,7 @@
  * Plugin Name: 1 Click Form Sync for Elementor Forms, Gravity Forms and all others
  * Plugin URI:  https://taj.fectodigital.com/1-click-form-sync/
  * Description: Automatically sync Elementor Pro Forms, WPForms, Gravity Forms and all others to Google Sheets in real-time. Features 1-click Google authorization, automatic field mapping, custom field column layouts, background retry queue, and formula injection security.
- * Version:     1.0.2
+ * Version:     1.0.3
  * Author:      Tajamal H.
  * Author URI:  https://taj.fectodigital.com/
  * License:     GPL-2.0+
@@ -55,7 +55,7 @@ register_deactivation_hook(__FILE__, [\OneClickFormSync\Core\Deactivator::class,
 // Add custom action links under plugin title on Plugins page (Settings | Setup Wizard).
 add_filter('plugin_action_links_' . plugin_basename(__FILE__), function (array $links): array {
     $custom_links = [
-        '<a href="' . esc_url(admin_url('admin.php?page=1-click-form-sync')) . '">' . esc_html__('Settings', '1-click-form-sync') . '</a>',
+        '<a href="' . esc_url(admin_url('admin.php?page=1-click-form-sync-settings')) . '">' . esc_html__('Settings', '1-click-form-sync') . '</a>',
         '<a href="' . esc_url(admin_url('admin.php?page=1-click-form-sync-wizard')) . '">' . esc_html__('Setup Wizard', '1-click-form-sync') . '</a>',
     ];
     return array_merge($custom_links, $links);

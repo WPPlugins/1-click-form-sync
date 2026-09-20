@@ -18,10 +18,10 @@ include __DIR__ . '/header.php';
             <div class="oneclickformsync-status-check">
                 <div>
                     <span class="oneclickformsync-status-label"><?php esc_html_e('PHP Version', '1-click-form-sync'); ?></span>
-                    <div class="oneclickformsync-status-desc"><?php echo esc_html__('Requires PHP 8.0.0 or higher. Current:', '1-click-form-sync') . ' ' . esc_html($phpVersion); ?></div>
+                    <div class="oneclickformsync-status-desc"><?php echo esc_html__('Requires PHP 7.4.0 or higher. Current:', '1-click-form-sync') . ' ' . esc_html($phpVersion); ?></div>
                 </div>
                 <div>
-                    <?php if (version_compare($phpVersion, '8.0.0', '>=')) : ?>
+                    <?php if (version_compare($phpVersion, '7.4.0', '>=')) : ?>
                         <span class="oneclickformsync-badge oneclickformsync-badge-success"><?php esc_html_e('Passed', '1-click-form-sync'); ?></span>
                     <?php else : ?>
                         <span class="oneclickformsync-badge oneclickformsync-badge-error"><?php esc_html_e('Failed', '1-click-form-sync'); ?></span>

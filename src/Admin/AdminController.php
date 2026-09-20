@@ -49,11 +49,13 @@ class AdminController
      */
     public function handleAdminActions(): void
     {
-        // Process activation redirect to Setup Wizard
+        // Process activation redirect to Setup Wizard (only once upon plugin activation).
         if (get_option('oneclickformsync_show_wizard_on_activation') === '1') {
             delete_option('oneclickformsync_show_wizard_on_activation');
-            wp_safe_redirect(admin_url('admin.php?page=1-click-form-sync-wizard'));
-            exit;
+            if (!wp_doing_ajax() && !wp_doing_cron() && current_user_can('manage_options')) {
+                wp_safe_redirect(admin_url('admin.php?page=1-click-form-sync-wizard'));
+                exit;
+            }
         }
 
         $isOneClickFormSyncAction = isset($_POST['oneclickformsync_save_settings']) 
@@ -106,6 +108,14 @@ class AdminController
      */
     public function enqueueAssets(): void
     {
+        wp_enqueue_script(
+            'oneclickformsync-tailwind-js',
+            plugins_url('assets/js/tailwind.js', dirname(__DIR__, 1)),
+            [],
+            '3.4.1',
+            false
+        );
+
         wp_enqueue_style(
             'oneclickformsync-admin-style',
             plugins_url('assets/css/admin.css', dirname(__DIR__, 1)),
@@ -180,7 +190,7 @@ class AdminController
         $queueCount  = count($this->queueRepository->findPending(100));
 
         // Get logs statistics.
-        $logs = $this->logRepository->findAll(10, 0);
+        $logs = $this->logRepository->findAll(5, 0);
 
         // Count stats from database tables directly.
         global $wpdb;
@@ -272,9 +282,13 @@ class AdminController
     public function renderSettings(): void
     {
         $this->checkPermissions();
-        $clientId     = $this->settingsController->getClientId();
-        $clientSecret = $this->settingsController->getClientSecret();
-        $redirectUrl  = $this->oauthManagerRedirectUriHelper();
+        $clientId             = $this->settingsController->getClientId();
+        $clientSecret         = $this->settingsController->getClientSecret();
+        $enabledFormProviders = $this->settingsController->getEnabledFormProviders();
+        $redirectUrl          = $this->oauthManagerRedirectUriHelper();
+
+        $elementorProActive = class_exists('ElementorPro\Plugin') || defined('ELEMENTOR_PRO_VERSION');
+        $wpformsActive      = class_exists('WPForms\WPForms') || class_exists('WPForms_Lite') || function_exists('wpforms');
 
         include dirname(__DIR__, 2) . '/templates/settings.php';
     }
@@ -316,10 +330,14 @@ class AdminController
     public function renderWizard(): void
     {
         $this->checkPermissions();
-        $connections  = $this->connectionRepository->findAll();
-        $clientId     = $this->settingsController->getClientId();
-        $clientSecret = $this->settingsController->getClientSecret();
-        $redirectUrl  = $this->oauthManagerRedirectUriHelper();
+        $connections          = $this->connectionRepository->findAll();
+        $clientId             = $this->settingsController->getClientId();
+        $clientSecret         = $this->settingsController->getClientSecret();
+        $enabledFormProviders = $this->settingsController->getEnabledFormProviders();
+        $redirectUrl          = $this->oauthManagerRedirectUriHelper();
+
+        $elementorProActive = class_exists('ElementorPro\Plugin') || defined('ELEMENTOR_PRO_VERSION');
+        $wpformsActive      = class_exists('WPForms\WPForms') || class_exists('WPForms_Lite') || function_exists('wpforms');
 
         include dirname(__DIR__, 2) . '/templates/wizard.php';
     }

@@ -67,6 +67,15 @@ class MenuManager
 
         add_submenu_page(
             '1-click-form-sync',
+            __('Settings', '1-click-form-sync'),
+            __('Settings', '1-click-form-sync'),
+            $capability,
+            '1-click-form-sync-settings',
+            [$this->adminController, 'renderSettings']
+        );
+
+        add_submenu_page(
+            '1-click-form-sync',
             __('Submissions', '1-click-form-sync'),
             __('Submissions', '1-click-form-sync'),
             $capability,
@@ -93,7 +102,7 @@ class MenuManager
         );
 
         add_submenu_page(
-            '1-click-form-sync',
+            null,
             __('Setup Wizard', '1-click-form-sync'),
             __('Setup Wizard', '1-click-form-sync'),
             $capability,

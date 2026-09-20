@@ -16,8 +16,9 @@ class SettingsController
     /**
      * Option keys.
      */
-    public const CLIENT_ID_OPTION     = 'oneclickformsync_google_client_id';
-    public const CLIENT_SECRET_OPTION = 'oneclickformsync_google_client_secret';
+    public const CLIENT_ID_OPTION         = 'oneclickformsync_google_client_id';
+    public const CLIENT_SECRET_OPTION     = 'oneclickformsync_google_client_secret';
+    public const ENABLED_PROVIDERS_OPTION = 'oneclickformsync_enabled_form_providers';
 
     /**
      * Get Client ID.
@@ -33,6 +34,20 @@ class SettingsController
     public function getClientSecret(): string
     {
         return (string)get_option(self::CLIENT_SECRET_OPTION, '');
+    }
+
+    /**
+     * Get list of enabled form provider IDs.
+     *
+     * @return array
+     */
+    public function getEnabledFormProviders(): array
+    {
+        $enabled = get_option(self::ENABLED_PROVIDERS_OPTION, null);
+        if ($enabled === null) {
+            return ['elementor', 'wpforms'];
+        }
+        return is_array($enabled) ? $enabled : ['elementor', 'wpforms'];
     }
 
     /**
@@ -59,12 +74,18 @@ class SettingsController
         update_option(self::CLIENT_ID_OPTION, $clientId);
         update_option(self::CLIENT_SECRET_OPTION, $clientSecret);
 
-        $redirectUrl = menu_page_url('1-click-form-sync-wizard', false);
-        if (empty($redirectUrl)) {
-            $redirectUrl = admin_url('admin.php?page=1-click-form-sync-wizard');
+        if (isset($_POST['enabled_providers_submitted'])) {
+            $rawProviders = isset($_POST['enabled_providers']) ? (array)$_POST['enabled_providers'] : [];
+            $enabledProviders = array_map('sanitize_text_field', $rawProviders);
+            update_option(self::ENABLED_PROVIDERS_OPTION, $enabledProviders);
         }
 
-        // Redirect back to Setup Wizard with success parameter.
+        $redirectUrl = menu_page_url('1-click-form-sync-settings', false);
+        if (empty($redirectUrl)) {
+            $redirectUrl = admin_url('admin.php?page=1-click-form-sync-settings');
+        }
+
+        // Redirect back to Settings page with success parameter.
         wp_safe_redirect(
             add_query_arg(
                 ['oneclickformsync_updated' => '1'],

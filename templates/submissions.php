@@ -11,153 +11,234 @@ use OneClickFormSync\Admin\SubmissionHelper;
 include __DIR__ . '/header.php';
 ?>
 
-<h3 style="margin-bottom: 12px; font-weight: 700;"><?php esc_html_e('Form Submissions', '1-click-form-sync'); ?></h3>
+<!-- Card Container -->
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+    <!-- Card Header -->
+    <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            </div>
+            <div>
+                <h3 class="text-base font-bold text-slate-900 margin-0"><?php esc_html_e('Form Submissions', '1-click-form-sync'); ?></h3>
+                <p class="text-xs text-slate-500 margin-0"><?php esc_html_e('Captured form entry payloads and sync states', '1-click-form-sync'); ?></p>
+            </div>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+            <?php printf(esc_html__('%d Recorded', '1-click-form-sync'), count($submissions)); ?>
+        </span>
+    </div>
 
-<div class="oneclickformsync-table-wrap">
-    <table class="oneclickformsync-table" style="border-collapse: collapse; width: 100%;">
-        <thead>
-            <tr style="border-bottom: 1px solid var(--border-color);">
-                <th style="width: 40px; text-align: left; padding: 12px 8px;">
-                    <input type="checkbox" onclick="var css = document.querySelectorAll('.oneclickformsync-row-checkbox'); for(var i=0; i<css.length; i++) css[i].checked = this.checked;">
-                </th>
-                <th style="text-align: left; padding: 12px 8px; font-weight: 600; color: #4a5568;"><?php esc_html_e('Main', '1-click-form-sync'); ?></th>
-                <th style="text-align: left; padding: 12px 8px; font-weight: 600; color: #4a5568;"><?php esc_html_e('Actions Status', '1-click-form-sync'); ?></th>
-                <th style="text-align: left; padding: 12px 8px; font-weight: 600; color: #4a5568;"><?php esc_html_e('Form', '1-click-form-sync'); ?></th>
-                <th style="text-align: left; padding: 12px 8px; font-weight: 600; color: #4a5568;"><?php esc_html_e('Page', '1-click-form-sync'); ?></th>
-                <th style="text-align: left; padding: 12px 8px; font-weight: 600; color: #4a5568;"><?php esc_html_e('ID', '1-click-form-sync'); ?></th>
-                <th style="text-align: left; padding: 12px 8px; font-weight: 600; color: #4a5568;"><?php esc_html_e('Date', '1-click-form-sync'); ?></th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php if (empty($submissions)) : ?>
-                <tr>
-                    <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">
-                        <?php esc_html_e('No form submissions recorded yet.', '1-click-form-sync'); ?>
-                    </td>
+    <!-- Table -->
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+            <thead>
+                <tr class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
+                    <th class="py-3 px-4 w-10 text-center">
+                        <input type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" onclick="var css = document.querySelectorAll('.oneclickformsync-row-checkbox'); for(var i=0; i<css.length; i++) css[i].checked = this.checked;">
+                    </th>
+                    <th class="py-3 px-6"><?php esc_html_e('Main Field / Entry', '1-click-form-sync'); ?></th>
+                    <th class="py-3 px-6"><?php esc_html_e('Status', '1-click-form-sync'); ?></th>
+                    <th class="py-3 px-6"><?php esc_html_e('Form Provider', '1-click-form-sync'); ?></th>
+                    <th class="py-3 px-6"><?php esc_html_e('Page Source', '1-click-form-sync'); ?></th>
+                    <th class="py-3 px-6"><?php esc_html_e('Submission ID', '1-click-form-sync'); ?></th>
+                    <th class="py-3 px-6"><?php esc_html_e('Date Captured', '1-click-form-sync'); ?></th>
+                    <th class="py-3 px-6 text-right"><?php esc_html_e('Actions', '1-click-form-sync'); ?></th>
                 </tr>
-            <?php else : ?>
-                <?php foreach ($submissions as $sub) : ?>
-                    <?php 
-                        $payload = $sub->getPayload() ?: [];
-                        $mainValue = SubmissionHelper::getMainFieldValue($payload);
-                        $pageTitle = isset($payload['page_url']) ? SubmissionHelper::getPageTitleByUrl((string)$payload['page_url']) : '—';
-                        $formName = !empty($payload['form_name']) ? $payload['form_name'] : $sub->getFormId();
-                        $formId = !empty($payload['form_id']) ? $payload['form_id'] : '';
-                        $formDisplay = $formName . ($formId ? ' (' . $formId . ')' : '');
-                        
-                        $timestamp = strtotime($sub->getCreatedAt());
-                        $formattedDate = $timestamp ? date_i18n('F j, Y g:i a', $timestamp) : $sub->getCreatedAt();
-                    ?>
-                    <tr style="border-bottom: 1px solid var(--border-color); vertical-align: middle;">
-                        <td style="padding: 12px 8px;">
-                            <input type="checkbox" class="oneclickformsync-row-checkbox" value="<?php echo esc_attr($sub->getId()); ?>">
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+                <?php if (empty($submissions)) : ?>
+                    <tr>
+                        <td colspan="8" class="py-12 text-center text-slate-400">
+                            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                            </div>
+                            <p class="text-sm font-semibold text-slate-700 mb-1"><?php esc_html_e('No form submissions recorded yet.', '1-click-form-sync'); ?></p>
+                            <p class="text-xs text-slate-400 max-w-sm mx-auto"><?php esc_html_e('Submissions from your Elementor Pro forms and active form builders will appear here automatically.', '1-click-form-sync'); ?></p>
                         </td>
-                        <td style="padding: 12px 8px; font-weight: 600; color: var(--text);">
-                            <a href="#" style="color: var(--text); text-decoration: none;" onclick="oneclickformsyncShowSubmissionModal('<?php echo esc_js($sub->getId()); ?>'); return false;">
-                                <?php echo esc_html($mainValue); ?>
-                            </a>
-                        </td>
-                        <td style="padding: 12px 8px;">
-                            <?php if ($sub->getStatus() === 'success') : ?>
-                                <span class="dashicons dashicons-yes-alt" style="color: #4caf50; font-size: 20px; width: 20px; height: 20px; line-height: 1;" title="<?php esc_attr_e('Success', '1-click-form-sync'); ?>"></span>
-                            <?php elseif ($sub->getStatus() === 'queued') : ?>
-                                <span class="dashicons dashicons-clock" style="color: #ff9800; font-size: 20px; width: 20px; height: 20px; line-height: 1;" title="<?php esc_attr_e('Queued / Retrying', '1-click-form-sync'); ?>"></span>
-                            <?php else : ?>
-                                <span class="dashicons dashicons-dismiss" style="color: #f44336; font-size: 20px; width: 20px; height: 20px; line-height: 1;" title="<?php echo esc_attr__('Failed', '1-click-form-sync') . ': ' . esc_attr($sub->getErrorMessage()); ?>"></span>
-                            <?php endif; ?>
-                        </td>
-                        <td style="padding: 12px 8px; font-weight: 600; color: var(--text);"><?php echo esc_html($formDisplay); ?></td>
-                        <td style="padding: 12px 8px; font-weight: 600; color: var(--text);"><?php echo esc_html($pageTitle); ?></td>
-                        <td style="padding: 12px 8px; font-weight: 600; color: var(--text);"><?php echo esc_html($sub->getId()); ?></td>
-                        <td style="padding: 12px 8px; font-weight: 600; color: var(--text);"><?php echo esc_html($formattedDate); ?></td>
                     </tr>
-                <?php endforeach; ?>
-            <?php endif; ?>
-        </tbody>
-    </table>
+                <?php else : ?>
+                    <?php foreach ($submissions as $sub) : ?>
+                        <?php 
+                            $payload = $sub->getPayload() ?: [];
+                            $mainValue = SubmissionHelper::getMainFieldValue($payload);
+                            $pageTitle = isset($payload['page_url']) ? SubmissionHelper::getPageTitleByUrl((string)$payload['page_url']) : '—';
+                            $formName = !empty($payload['form_name']) ? $payload['form_name'] : $sub->getFormId();
+                            $formId = !empty($payload['form_id']) ? $payload['form_id'] : '';
+                            $formDisplay = $formName . ($formId ? ' (' . $formId . ')' : '');
+                            
+                            $timestamp = strtotime($sub->getCreatedAt());
+                            $formattedDate = $timestamp ? date_i18n('M j, Y g:i a', $timestamp) : $sub->getCreatedAt();
+                        ?>
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="py-4 px-4 text-center">
+                                <input type="checkbox" class="oneclickformsync-row-checkbox rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" value="<?php echo esc_attr($sub->getId()); ?>">
+                            </td>
+                            <td class="py-4 px-6 whitespace-nowrap">
+                                <a href="#" class="font-bold text-slate-900 hover:text-indigo-600 transition" onclick="oneclickformsyncShowSubmissionModal('<?php echo esc_js($sub->getId()); ?>'); return false;">
+                                    <?php echo esc_html($mainValue); ?>
+                                </a>
+                            </td>
+                            <td class="py-4 px-6 whitespace-nowrap">
+                                <?php if ($sub->getStatus() === 'success') : ?>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        <?php esc_html_e('Synced', '1-click-form-sync'); ?>
+                                    </span>
+                                <?php elseif ($sub->getStatus() === 'queued') : ?>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/60">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                        <?php esc_html_e('Queued', '1-click-form-sync'); ?>
+                                    </span>
+                                <?php else : ?>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/60" title="<?php echo esc_attr($sub->getErrorMessage()); ?>">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                        <?php esc_html_e('Failed', '1-click-form-sync'); ?>
+                                    </span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="py-4 px-6 whitespace-nowrap font-medium text-slate-800">
+                                <?php echo esc_html($formDisplay); ?>
+                            </td>
+                            <td class="py-4 px-6 whitespace-nowrap text-slate-500">
+                                <?php echo esc_html($pageTitle); ?>
+                            </td>
+                            <td class="py-4 px-6 whitespace-nowrap font-mono text-[11px] text-slate-500">
+                                <?php echo esc_html($sub->getId()); ?>
+                            </td>
+                            <td class="py-4 px-6 whitespace-nowrap text-slate-500">
+                                <?php echo esc_html($formattedDate); ?>
+                            </td>
+                            <td class="py-4 px-6 whitespace-nowrap text-right">
+                                <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer border-0" onclick="oneclickformsyncShowSubmissionModal('<?php echo esc_js($sub->getId()); ?>');">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    <?php esc_html_e('View Details', '1-click-form-sync'); ?>
+                                </button>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
 </div>
 
-<!-- Details Modal Overlays -->
+<!-- Submission Payload Details Modal Overlays -->
 <?php if (!empty($submissions)) : ?>
     <?php foreach ($submissions as $sub) : ?>
         <?php $payload = $sub->getPayload() ?: []; ?>
         <?php if (!empty($payload)) : ?>
-            <div id="oneclickformsync-sub-modal-<?php echo esc_attr($sub->getId()); ?>" class="oneclickformsync-modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 100000; justify-content: center; align-items: center;">
-                <div class="oneclickformsync-modal-content" style="background: #fff; padding: 24px; border-radius: 8px; max-width: 650px; width: 90%; max-height: 85vh; overflow-y: auto; position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.15); text-align: left;">
-                    <button type="button" class="oneclickformsync-modal-close" style="position: absolute; top: 12px; right: 12px; border: none; background: none; font-size: 24px; cursor: pointer; color: var(--text-muted); line-height: 1;" onclick="oneclickformsyncHideSubmissionModal('<?php echo esc_js($sub->getId()); ?>')">&times;</button>
-                    
-                    <h3 style="margin-top: 0; margin-bottom: 15px; font-weight: 700; font-size: 18px; color: var(--text); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;"><?php esc_html_e('Submission Details', '1-click-form-sync'); ?></h3>
-                    
-                    <div class="oneclickformsync-grid" style="grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
-                        <div>
-                            <div style="font-size: 11px; color: var(--text-muted); font-weight: bold; text-transform: uppercase;"><?php esc_html_e('Submission ID', '1-click-form-sync'); ?></div>
-                            <div style="font-size: 13px; font-weight: 600; font-family: monospace;"><?php echo esc_html($sub->getSubmissionId()); ?></div>
+            <div id="oneclickformsync-sub-modal-<?php echo esc_attr($sub->getId()); ?>" class="oneclickformsync-modal-overlay fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100000] flex items-center justify-center p-4" style="display: none;">
+                <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full border border-slate-200/90 overflow-hidden relative text-left flex flex-col max-h-[85vh]">
+                    <!-- Modal Header -->
+                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900 margin-0"><?php esc_html_e('Submission Details', '1-click-form-sync'); ?></h3>
+                                <p class="text-[11px] text-slate-400 margin-0">ID: <?php echo esc_html($sub->getSubmissionId() ?: $sub->getId()); ?></p>
+                            </div>
                         </div>
-                        <div>
-                            <div style="font-size: 11px; color: var(--text-muted); font-weight: bold; text-transform: uppercase;"><?php esc_html_e('Timestamp', '1-click-form-sync'); ?></div>
-                            <div style="font-size: 13px; font-weight: 600;"><?php echo esc_html($sub->getCreatedAt()); ?></div>
-                        </div>
+                        <button type="button" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 transition flex items-center justify-center cursor-pointer border-0" onclick="oneclickformsyncHideSubmissionModal('<?php echo esc_js($sub->getId()); ?>')">
+                            &times;
+                        </button>
                     </div>
+                    
+                    <!-- Modal Body -->
+                    <div class="p-6 overflow-y-auto space-y-5 text-xs">
+                        <!-- Key Metadata Cards -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1"><?php esc_html_e('Submission ID', '1-click-form-sync'); ?></div>
+                                <div class="font-mono text-xs font-semibold text-slate-800 truncate"><?php echo esc_html($sub->getSubmissionId() ?: $sub->getId()); ?></div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1"><?php esc_html_e('Timestamp', '1-click-form-sync'); ?></div>
+                                <div class="text-xs font-semibold text-slate-800"><?php echo esc_html($sub->getCreatedAt()); ?></div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1"><?php esc_html_e('Form', '1-click-form-sync'); ?></div>
+                                <div class="text-xs font-semibold text-slate-800 truncate"><?php echo esc_html($sub->getFormId()); ?></div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1"><?php esc_html_e('Status', '1-click-form-sync'); ?></div>
+                                <?php if ($sub->getStatus() === 'success') : ?>
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> <?php esc_html_e('Synced', '1-click-form-sync'); ?>
+                                    </span>
+                                <?php else : ?>
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> <?php esc_html_e('Failed', '1-click-form-sync'); ?>
+                                    </span>
+                                <?php endif; ?>
+                            </div>
+                        </div>
 
-                    <h4 style="margin-bottom: 8px; font-weight: 600; font-size: 13px; color: var(--text);"><?php esc_html_e('Submitted Fields', '1-click-form-sync'); ?></h4>
-                    <div class="oneclickformsync-table-wrap" style="margin-bottom: 20px; border: 1px solid var(--border-color); border-radius: 4px;">
-                        <table class="oneclickformsync-table" style="font-size: 12px; margin-bottom: 0;">
-                            <thead>
-                                <tr>
-                                    <th><?php esc_html_e('Field Label', '1-click-form-sync'); ?></th>
-                                    <th><?php esc_html_e('Field Key/ID', '1-click-form-sync'); ?></th>
-                                    <th><?php esc_html_e('Value', '1-click-form-sync'); ?></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php 
-                                    $fields = isset($payload['fields']) ? $payload['fields'] : [];
-                                    if (empty($fields) && isset($payload['row']) && is_array($payload['row'])) {
-                                        foreach ($payload['row'] as $key => $val) {
-                                            $fields[] = [
-                                                'label' => $key,
-                                                'id'    => sanitize_title($key),
-                                                'value' => $val,
-                                            ];
-                                        }
-                                    }
-                                    foreach ($fields as $field) : 
-                                ?>
-                                    <tr>
-                                        <td><strong><?php echo esc_html($field['label']); ?></strong></td>
-                                        <td style="font-family: monospace; font-size: 11px;"><?php echo esc_html($field['id']); ?></td>
-                                        <td>
-                                            <?php 
-                                                if (is_array($field['value'])) {
-                                                    echo esc_html(implode(', ', $field['value']));
-                                                } else {
-                                                    echo esc_html($field['value']);
+                        <!-- Submitted Form Fields -->
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-900 mb-2.5"><?php esc_html_e('Submitted Form Fields', '1-click-form-sync'); ?></h4>
+                            <div class="border border-slate-200/80 rounded-xl overflow-hidden">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
+                                            <th class="py-2.5 px-4"><?php esc_html_e('Field Label', '1-click-form-sync'); ?></th>
+                                            <th class="py-2.5 px-4"><?php esc_html_e('Field ID / Key', '1-click-form-sync'); ?></th>
+                                            <th class="py-2.5 px-4"><?php esc_html_e('Value', '1-click-form-sync'); ?></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                                        <?php 
+                                            $fields = isset($payload['fields']) ? $payload['fields'] : [];
+                                            if (empty($fields) && isset($payload['row']) && is_array($payload['row'])) {
+                                                foreach ($payload['row'] as $key => $val) {
+                                                    $fields[] = [
+                                                        'label' => $key,
+                                                        'id'    => sanitize_title($key),
+                                                        'value' => $val,
+                                                    ];
                                                 }
-                                            ?>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
+                                            }
+                                            foreach ($fields as $field) : 
+                                        ?>
+                                            <tr class="hover:bg-slate-50/50">
+                                                <td class="py-2.5 px-4 font-bold text-slate-900"><?php echo esc_html($field['label']); ?></td>
+                                                <td class="py-2.5 px-4 font-mono text-[11px] text-slate-400"><?php echo esc_html($field['id']); ?></td>
+                                                <td class="py-2.5 px-4 text-slate-800 font-medium">
+                                                    <?php 
+                                                        if (is_array($field['value'])) {
+                                                            echo esc_html(implode(', ', $field['value']));
+                                                        } else {
+                                                            echo esc_html($field['value']);
+                                                        }
+                                                    ?>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Raw JSON Payload Disclosure -->
+                        <details class="oneclickformsync-payload-details border border-slate-200 rounded-xl overflow-hidden">
+                            <summary class="oneclickformsync-payload-summary px-4 py-3 bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer flex items-center justify-between">
+                                <span class="flex items-center gap-2">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="oneclickformsync-payload-arrow text-slate-400"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                                    <span><?php esc_html_e('Raw Payload Data (JSON)', '1-click-form-sync'); ?></span>
+                                </span>
+                                <span class="oneclickformsync-payload-hint text-[11px] text-slate-400 font-normal"><?php esc_html_e('Click to expand', '1-click-form-sync'); ?></span>
+                            </summary>
+                            <div class="oneclickformsync-payload-content p-4 bg-slate-900 text-slate-100 font-mono text-[11px] overflow-x-auto border-t border-slate-200">
+                                <pre class="margin-0 whitespace-pre-wrap leading-relaxed"><?php echo esc_html(json_encode($payload, JSON_PRETTY_PRINT)); ?></pre>
+                            </div>
+                        </details>
                     </div>
 
-                    <details class="oneclickformsync-payload-details" style="margin-top: 15px;">
-                        <summary class="oneclickformsync-payload-summary" style="padding: 10px 14px;">
-                            <span style="display: flex; align-items: center; gap: 8px;">
-                                <span class="dashicons dashicons-arrow-right-alt2 oneclickformsync-payload-arrow" style="font-size: 16px; width: 16px; height: 16px;"></span>
-                                <strong><?php esc_html_e('Raw Payload Data (JSON)', '1-click-form-sync'); ?></strong>
-                            </span>
-                            <span class="oneclickformsync-payload-hint" style="font-size: 11px; color: var(--text-muted); font-weight: normal;"><?php esc_html_e('Click to expand', '1-click-form-sync'); ?></span>
-                        </summary>
-                        <div class="oneclickformsync-payload-content" style="padding: 12px; border-top: 1px solid var(--border-color); font-size: 11px;">
-                            <pre style="margin: 0; white-space: pre-wrap; font-family: monospace; line-height: 1.4; color: var(--text-main);"><?php 
-                                echo esc_html(json_encode($payload, JSON_PRETTY_PRINT)); 
-                            ?></pre>
-                        </div>
-                    </details>
-                    
-                    <div style="text-align: right; margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
-                        <button type="button" class="oneclickformsync-btn oneclickformsync-btn-secondary" onclick="oneclickformsyncHideSubmissionModal('<?php echo esc_js($sub->getId()); ?>')">
+                    <!-- Modal Footer -->
+                    <div class="px-6 py-3 border-t border-slate-100 bg-slate-50/50 text-right">
+                        <button type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition cursor-pointer border-0" onclick="oneclickformsyncHideSubmissionModal('<?php echo esc_js($sub->getId()); ?>')">
                             <?php esc_html_e('Close', '1-click-form-sync'); ?>
                         </button>
                     </div>

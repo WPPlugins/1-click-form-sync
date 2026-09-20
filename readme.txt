@@ -1,11 +1,11 @@
 === 1 Click Form Sync for Elementor Forms, WPForms and Google Sheets ===
 Contributors: tajamalhussain
 Donate link: https://taj.fectodigital.com/
-Tags: elementor, google sheets, wpforms, forms, sync
+Tags: gsheet connector, form sync, elementor, google sheets, wpforms
 Requires at least: 5.8
 Tested up to: 7.1.1
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,6 +79,9 @@ Yes. Credentials are encrypted using industry-standard AES-256-GCM / Libsodium e
 
 == Changelog ==
 
+= 1.0.5 =
+* Added Allowed Form Integrations settings in Setup Wizard and Settings page to selectively enable or disable form builders.
+
 = 1.0.4 =
 * Expanded PHP and WordPress version compatibility (Requires PHP 7.4+ and WP 5.8+).
 * Refactored helper string functions and type declarations for legacy environment support.
@@ -99,6 +102,9 @@ Yes. Credentials are encrypted using industry-standard AES-256-GCM / Libsodium e
 * Added automatic field mapping, OAuth 2.0 authentication, and background retry queue.
 
 == Upgrade Notice ==
+
+= 1.0.5 =
+Adds settings to selectively enable or disable specific form builders (Elementor, WPForms, etc.). Recommended upgrade for all users.
 
 = 1.0.4 =
 Expands compatibility to PHP 7.4+ and WordPress 5.8+. Recommended upgrade for all users.
@@ -135,4 +141,4 @@ This plugin connects to external third-party services to establish OAuth connect
    - **Service Description**: Redirect proxy used to return Google OAuth authorization codes to your local WordPress dashboard safely.
    - **Data Transmitted**: Callback URL, state parameters, and authorization tokens.
    - **Privacy Policy**: https://fectodigital.com/privacy-policy/
-   - **Terms of Service**: https://fectodigital.com/privacy-policy/
+   - **Terms of Service**: https://fectodigital.com/terms-and-conditions/

@@ -26,8 +26,8 @@ class RequirementsChecker
     public function check(): bool
     {
         // Check PHP Version
-        if (version_compare(PHP_VERSION, '8.0.0', '<')) {
-            $this->errors[] = __('1 Click Form Sync requires PHP version 8.0.0 or higher. Your server is running PHP version', '1-click-form-sync') . ' ' . PHP_VERSION . '.';
+        if (version_compare(PHP_VERSION, '7.4.0', '<')) {
+            $this->errors[] = __('1 Click Form Sync requires PHP version 7.4.0 or higher. Your server is running PHP version', '1-click-form-sync') . ' ' . PHP_VERSION . '.';
         }
 
         // Check WordPress Version

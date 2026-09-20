@@ -90,9 +90,18 @@ class FormsServiceProvider extends ServiceProvider
         // Hook to register custom third-party form providers.
         do_action('oneclickformsync_register_form_providers', $registry);
 
-        // Boot action listeners for all active form providers.
+        // Get user-configured enabled form provider IDs (defaults to elementor and wpforms if not set).
+        $enabledProviders = get_option('oneclickformsync_enabled_form_providers', null);
+        if ($enabledProviders === null) {
+            $enabledProviders = ['elementor', 'wpforms'];
+        }
+        $enabledProviders = is_array($enabledProviders) ? $enabledProviders : ['elementor', 'wpforms'];
+
+        // Boot action listeners for active and allowed form providers.
         foreach ($registry->getAvailable() as $provider) {
-            $provider->register();
+            if (in_array($provider->getId(), $enabledProviders, true)) {
+                $provider->register();
+            }
         }
     }
 }

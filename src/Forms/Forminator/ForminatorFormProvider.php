@@ -84,8 +84,15 @@ class ForminatorFormProvider extends AbstractFormProvider
     public function processSubmission($entry, int $form_id, array $field_data): void
     {
         $settings = get_option('oneclickformsync_forminator_settings_' . $form_id, []);
-        if (empty($settings)) {
-            $settings = get_option('oneclickformsync_settings', []);
+        
+        // Ensure create_headers defaults to true if not explicitly specified
+        if (!isset($settings['create_headers'])) {
+            $settings['create_headers'] = true;
+        }
+
+        // If explicitly disabled for this form, return
+        if (isset($settings['enabled']) && ($settings['enabled'] === false || $settings['enabled'] === '0')) {
+            return;
         }
 
         $allowedIntegrations = get_option('oneclickformsync_allowed_integrations', ['elementor', 'wpforms', 'forminator']);
@@ -93,9 +100,17 @@ class ForminatorFormProvider extends AbstractFormProvider
             return;
         }
 
-        $connectionId  = $settings['connection_id'] ?? $settings['oneclickformsync_connection_id'] ?? '';
-        $spreadsheetId = $settings['spreadsheet_id'] ?? $settings['oneclickformsync_spreadsheet_id'] ?? '';
-        $worksheetName = $settings['worksheet_name'] ?? $settings['oneclickformsync_worksheet_name'] ?? 'Sheet1';
+        $connectionId  = $settings['connection_id'] ?? '';
+        $spreadsheetId = $settings['spreadsheet_id'] ?? '';
+        $worksheetName = $settings['worksheet_name'] ?? 'Sheet1';
+
+        if (empty($connectionId)) {
+            $connections = $this->connectionRepository->findAll();
+            if (!empty($connections)) {
+                $connectionId = $connections[0]->getId();
+                $settings['connection_id'] = $connectionId;
+            }
+        }
 
         if (empty($connectionId) || empty($spreadsheetId) || empty($worksheetName)) {
             return;

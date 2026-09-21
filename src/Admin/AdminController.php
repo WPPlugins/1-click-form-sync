@@ -89,6 +89,55 @@ class AdminController
         $this->connectionController->handleDeleteConnection();
         $this->queueController->handleRetryItem();
         $this->queueController->handleDeleteItem();
+
+        // Process Forminator sub-menu settings save action.
+        if (isset($_POST['oneclickformsync_save_forminator_settings'])) {
+            $nonce = isset($_POST['_wpnonce']) ? sanitize_text_field($_POST['_wpnonce']) : '';
+            if (wp_verify_nonce($nonce, 'oneclickformsync_save_forminator_settings_action')) {
+                $this->checkPermissions();
+
+                // Save per-form configurations
+                if (isset($_POST['forminator_form_settings']) && is_array($_POST['forminator_form_settings'])) {
+                    foreach ($_POST['forminator_form_settings'] as $formId => $config) {
+                        $formId = (int)$formId;
+                        if ($formId > 0 && is_array($config)) {
+                            $customMapping = [];
+                            if (isset($config['custom_mapping']) && is_array($config['custom_mapping'])) {
+                                foreach ($config['custom_mapping'] as $row) {
+                                    $header  = sanitize_text_field($row['header'] ?? '');
+                                    $fieldId = sanitize_text_field($row['field_id'] ?? '');
+                                    if (!empty($header) && !empty($fieldId)) {
+                                        $customMapping[] = [
+                                            'header'   => $header,
+                                            'field_id' => $fieldId,
+                                        ];
+                                    }
+                                }
+                            }
+
+                            $savedConfig = [
+                                'enabled'                 => isset($config['enabled']) && ($config['enabled'] === '1' || $config['enabled'] === 'true'),
+                                'connection_id'           => sanitize_text_field($config['connection_id'] ?? ''),
+                                'spreadsheet_id'          => sanitize_text_field($config['spreadsheet_id'] ?? ''),
+                                'worksheet_name'          => sanitize_text_field($config['worksheet_name'] ?? 'Sheet1'),
+                                'mapping_mode'            => sanitize_text_field($config['mapping_mode'] ?? 'auto'),
+                                'create_headers'          => isset($config['create_headers']) ? ($config['create_headers'] === '1' || $config['create_headers'] === 'true') : true,
+                                'include_submission_date' => isset($config['include_submission_date']) && ($config['include_submission_date'] === '1' || $config['include_submission_date'] === 'true'),
+                                'include_page_url'        => isset($config['include_page_url']) && ($config['include_page_url'] === '1' || $config['include_page_url'] === 'true'),
+                                'include_submission_time' => isset($config['include_submission_time']) && ($config['include_submission_time'] === '1' || $config['include_submission_time'] === 'true'),
+                                'include_submission_id'   => isset($config['include_submission_id']) && ($config['include_submission_id'] === '1' || $config['include_submission_id'] === 'true'),
+                                'custom_mapping'          => $customMapping,
+                                'custom_utm_params'       => sanitize_text_field($config['custom_utm_params'] ?? ''),
+                            ];
+                            update_option('oneclickformsync_forminator_settings_' . $formId, $savedConfig);
+                        }
+                    }
+                }
+
+                wp_safe_redirect(admin_url('admin.php?page=1-click-form-sync-forminator&oneclickformsync_updated=1'));
+                exit;
+            }
+        }
     }
 
     /**
@@ -101,6 +150,56 @@ class AdminController
         if (!current_user_can('manage_options')) {
             wp_die(esc_html__('You do not have permission to perform this action.', '1-click-form-sync'), 403);
         }
+    }
+
+    /**
+     * Render Forminator Submenu Settings View.
+     */
+    public function renderForminatorSettings(): void
+    {
+        $this->checkPermissions();
+        $connections = $this->connectionRepository->findAll();
+
+        // Fetch all published Forminator form posts
+        $formPosts = get_posts([
+            'post_type'      => 'forminator_forms',
+            'post_status'    => 'any',
+            'posts_per_page' => -1,
+            'orderby'        => 'title',
+            'order'          => 'ASC',
+        ]);
+
+        $forminatorForms = [];
+        foreach ($formPosts as $post) {
+            $formId       = $post->ID;
+            $formTitle    = !empty($post->post_title) ? $post->post_title : sprintf(__('Form #%d', '1-click-form-sync'), $formId);
+            $formSettings = get_option('oneclickformsync_forminator_settings_' . $formId, []);
+            
+            // Extract Forminator fields for mapping helper
+            $formFields = [];
+            $formMeta = get_post_meta($formId, 'forminator_form_meta', true);
+            if (is_array($formMeta) && isset($formMeta['fields']) && is_array($formMeta['fields'])) {
+                foreach ($formMeta['fields'] as $field) {
+                    $fId    = $field['id'] ?? '';
+                    $fLabel = $field['field_label'] ?? $field['title'] ?? $fId;
+                    if (!empty($fId)) {
+                        $formFields[] = [
+                            'id'    => $fId,
+                            'label' => $fLabel,
+                        ];
+                    }
+                }
+            }
+            
+            $forminatorForms[] = [
+                'id'       => $formId,
+                'title'    => $formTitle,
+                'settings' => $formSettings,
+                'fields'   => $formFields,
+            ];
+        }
+
+        include dirname(__DIR__, 2) . '/templates/forminator-settings.php';
     }
 
     /**
@@ -314,7 +413,8 @@ class AdminController
     public function renderGuide(): void
     {
         $this->checkPermissions();
-        $redirectUrl = $this->oauthManagerRedirectUriHelper();
+        $activeProvider = isset($_GET['provider']) ? sanitize_text_field($_GET['provider']) : 'forminator';
+        $redirectUrl    = $this->oauthManagerRedirectUriHelper();
         include dirname(__DIR__, 2) . '/templates/guide.php';
     }
 

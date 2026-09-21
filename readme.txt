@@ -5,7 +5,7 @@ Tags: gsheet connector, form sync, elementor, google sheets, 1 click form sync
 Requires at least: 5.8
 Tested up to: 7.1.1
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,13 @@ Yes. Credentials are encrypted using industry-standard AES-256-GCM / Libsodium e
 12. Live Google Sheet displaying real-time synced form submission entries with formatted headers.
 
 == Changelog ==
+
+= 1.0.7 =
+* Added Forminator form builder Google Sheets per-form integration.
+* Added automatic column header creation for empty Google Sheets.
+* Improved UI contrast, select dropdown borders, and icon-only action tooltips.
+* Deduplicated log entries for single-record in-place status updates.
+* Added live auto-refresh for queued submissions.
 
 = 1.0.6 =
 * Fix PHP version requirement check to PHP 7.4+ for compatibility across all environments.

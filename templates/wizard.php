@@ -65,6 +65,55 @@ body.admin-color-fresh, body {
   color: #0f172a !important;
   text-decoration: none !important;
 }
+
+/* Step Nodes & Circle Custom Styling (Prevents WP Admin & CDN Tailwind JS state loss) */
+.oneclickformsync-step-node {
+  position: relative !important;
+  z-index: 10 !important;
+}
+.oneclickformsync-step-node .step-number {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 2.25rem !important; /* 36px */
+  height: 2.25rem !important; /* 36px */
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+  font-size: 0.75rem !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  margin-bottom: 0.5rem !important;
+  border-width: 2px !important;
+  border-style: solid !important;
+  transition: all 0.3s ease !important;
+  position: relative !important;
+  z-index: 10 !important;
+}
+
+/* Active Step Circle Style */
+.oneclickformsync-step-node.active .step-number {
+  background-color: #4f46e5 !important; /* indigo-600 */
+  border-color: #4f46e5 !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Completed Step Circle Style - Solid Blue Fill */
+.oneclickformsync-step-node.completed .step-number {
+  background-color: #4f46e5 !important; /* indigo-600 */
+  border-color: #4f46e5 !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Pending / Inactive Step Circle Style */
+.oneclickformsync-step-node.pending .step-number,
+.oneclickformsync-step-node:not(.active):not(.completed) .step-number {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important; /* slate-300 */
+  color: #64748b !important; /* slate-500 */
+  box-shadow: none !important;
+}
 </style>
 
 <div class="oneclickformsync-fullscreen-bg">
@@ -90,27 +139,28 @@ body.admin-color-fresh, body {
     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xl p-6 sm:p-8 max-w-6xl w-full mx-auto relative overflow-hidden">
         
         <!-- Wizard Progress Steps -->
-        <div class="oneclickformsync-wizard-progress relative flex items-center justify-between mb-8 pb-4">
-            <!-- Connecting Line Background -->
-            <div class="absolute top-4 left-[15%] right-[15%] h-0.5 bg-slate-200 z-[1]"></div>
-            <!-- Progress Line Active Fill -->
-            <div id="oneclickformsync-progress-line" class="absolute top-4 left-[15%] h-0.5 bg-indigo-600 z-[1] transition-all duration-300" style="width: 0%;"></div>
+        <div class="oneclickformsync-wizard-progress relative flex items-center justify-between mb-8 pb-4 max-w-2xl mx-auto">
+            <!-- Connecting Line Track (Spans exactly from Node 1 Center to Node 3 Center) -->
+            <div class="absolute top-[18px] left-[16.66%] right-[16.66%] h-0.5 bg-slate-200 z-[1] -translate-y-1/2 overflow-hidden">
+                <!-- Progress Line Active Fill -->
+                <div id="oneclickformsync-progress-line" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%;"></div>
+            </div>
             
             <!-- Step 1 Node -->
-            <div class="oneclickformsync-step-node active relative z-[2] text-center w-1/3" id="oneclickformsync-node-1">
-                <span class="step-number w-9 h-9 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center mx-auto mb-2 border-2 border-indigo-600 shadow-sm transition-all duration-300">1</span>
+            <div class="oneclickformsync-step-node active relative z-[10] text-center w-1/3" id="oneclickformsync-node-1">
+                <span class="step-number">1</span>
                 <div class="text-xs font-bold text-slate-800"><?php esc_html_e('Connect Account', '1-click-form-sync'); ?></div>
             </div>
             
             <!-- Step 2 Node -->
-            <div class="oneclickformsync-step-node relative z-[2] text-center w-1/3" id="oneclickformsync-node-2">
-                <span class="step-number w-9 h-9 rounded-full bg-white text-slate-500 font-bold text-xs flex items-center justify-center mx-auto mb-2 border-2 border-slate-300 transition-all duration-300">2</span>
+            <div class="oneclickformsync-step-node pending relative z-[10] text-center w-1/3" id="oneclickformsync-node-2">
+                <span class="step-number">2</span>
                 <div class="text-xs font-bold text-slate-800"><?php esc_html_e('Configure Forms', '1-click-form-sync'); ?></div>
             </div>
             
             <!-- Step 3 Node -->
-            <div class="oneclickformsync-step-node relative z-[2] text-center w-1/3" id="oneclickformsync-node-3">
-                <span class="step-number w-9 h-9 rounded-full bg-white text-slate-500 font-bold text-xs flex items-center justify-center mx-auto mb-2 border-2 border-slate-300 transition-all duration-300">3</span>
+            <div class="oneclickformsync-step-node pending relative z-[10] text-center w-1/3" id="oneclickformsync-node-3">
+                <span class="step-number">3</span>
                 <div class="text-xs font-bold text-slate-800"><?php esc_html_e('Complete Setup', '1-click-form-sync'); ?></div>
             </div>
         </div>
@@ -367,21 +417,18 @@ function oneclickformsyncShowWizardStep(step) {
         if (node) {
             var numberSpan = node.querySelector('.step-number');
             if (i < step) {
-                node.className = 'oneclickformsync-step-node completed relative z-[2] text-center w-1/3';
+                node.className = 'oneclickformsync-step-node completed relative z-[10] text-center w-1/3';
                 if (numberSpan) {
-                    numberSpan.className = 'step-number w-9 h-9 rounded-full bg-emerald-500 text-white font-bold text-xs flex items-center justify-center mx-auto mb-2 border-2 border-emerald-500 shadow-sm transition-all duration-300';
                     numberSpan.innerHTML = '&#10003;';
                 }
             } else if (i === step) {
-                node.className = 'oneclickformsync-step-node active relative z-[2] text-center w-1/3';
+                node.className = 'oneclickformsync-step-node active relative z-[10] text-center w-1/3';
                 if (numberSpan) {
-                    numberSpan.className = 'step-number w-9 h-9 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center mx-auto mb-2 border-2 border-indigo-600 shadow-sm transition-all duration-300';
                     numberSpan.innerHTML = i;
                 }
             } else {
-                node.className = 'oneclickformsync-step-node relative z-[2] text-center w-1/3';
+                node.className = 'oneclickformsync-step-node pending relative z-[10] text-center w-1/3';
                 if (numberSpan) {
-                    numberSpan.className = 'step-number w-9 h-9 rounded-full bg-white text-slate-500 font-bold text-xs flex items-center justify-center mx-auto mb-2 border-2 border-slate-300 transition-all duration-300';
                     numberSpan.innerHTML = i;
                 }
             }
@@ -392,8 +439,8 @@ function oneclickformsyncShowWizardStep(step) {
     var progressLine = document.getElementById('oneclickformsync-progress-line');
     if (progressLine) {
         if (step === 1) progressLine.style.width = '0%';
-        if (step === 2) progressLine.style.width = '35%';
-        if (step === 3) progressLine.style.width = '70%';
+        if (step === 2) progressLine.style.width = '50%';
+        if (step === 3) progressLine.style.width = '100%';
     }
 
     // Update Navigation Buttons Visibility & Text

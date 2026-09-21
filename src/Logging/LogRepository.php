@@ -37,8 +37,21 @@ class LogRepository implements LogRepositoryInterface
         global $wpdb;
         $data = $entry->toArray();
 
-        // Logs are append-only. Always strip target id to prevent manual edits.
+        // Always strip target auto-increment id to prevent primary key conflicts.
         unset($data['id']);
+
+        $submissionId = $entry->getSubmissionId();
+        if (!empty($submissionId)) {
+            $existingId = $wpdb->get_var($wpdb->prepare(
+                "SELECT id FROM {$this->tableName} WHERE submission_id = %s LIMIT 1",
+                $submissionId
+            ));
+            if ($existingId) {
+                $result = $wpdb->update($this->tableName, $data, ['id' => (int)$existingId]);
+                $entry->setId((int)$existingId);
+                return $result !== false;
+            }
+        }
 
         $result = $wpdb->insert($this->tableName, $data);
         if ($result) {

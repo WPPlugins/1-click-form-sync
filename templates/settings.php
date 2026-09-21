@@ -57,9 +57,15 @@ include __DIR__ . '/header.php';
                     ?>
                         <label class="oneclickformsync-provider-card <?php echo $isElementorChecked ? 'is-checked' : ''; ?>">
                             <span class="oneclickformsync-provider-title"><?php esc_html_e('Elementor Pro Forms', '1-click-form-sync'); ?></span>
-                            <div class="oneclickformsync-switch">
-                                <input type="checkbox" name="enabled_providers[]" value="elementor" <?php checked($isElementorChecked); ?> onchange="if(window.oneclickformsyncToggleProvider){ window.oneclickformsyncToggleProvider(this, 'elementor'); } else { this.closest('.oneclickformsync-provider-card').classList.toggle('is-checked', this.checked); }">
-                                <span class="oneclickformsync-slider"></span>
+                            <div class="oneclickformsync-provider-actions" style="display: flex; align-items: center; gap: 12px;">
+                                <a href="<?php echo esc_url(admin_url('admin.php?page=1-click-form-sync-guide&provider=elementor')); ?>" onclick="event.stopPropagation();" class="fs-btn-secondary" style="padding: 5px 12px; font-size: 11px; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; font-weight: 600;" title="<?php esc_attr_e('View setup guide for Elementor Pro Forms', '1-click-form-sync'); ?>">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                                    <?php esc_html_e('Guide', '1-click-form-sync'); ?>
+                                </a>
+                                <div class="oneclickformsync-switch">
+                                    <input type="checkbox" name="enabled_providers[]" value="elementor" <?php checked($isElementorChecked); ?> onchange="if(window.oneclickformsyncToggleProvider){ window.oneclickformsyncToggleProvider(this, 'elementor'); } else { this.closest('.oneclickformsync-provider-card').classList.toggle('is-checked', this.checked); }">
+                                    <span class="oneclickformsync-slider"></span>
+                                </div>
                             </div>
                         </label>
                     <?php endif; ?>
@@ -69,9 +75,15 @@ include __DIR__ . '/header.php';
                     ?>
                         <label class="oneclickformsync-provider-card <?php echo $isWpformsChecked ? 'is-checked' : ''; ?>">
                             <span class="oneclickformsync-provider-title"><?php esc_html_e('WPForms', '1-click-form-sync'); ?></span>
-                            <div class="oneclickformsync-switch">
-                                <input type="checkbox" name="enabled_providers[]" value="wpforms" <?php checked($isWpformsChecked); ?> onchange="if(window.oneclickformsyncToggleProvider){ window.oneclickformsyncToggleProvider(this, 'wpforms'); } else { this.closest('.oneclickformsync-provider-card').classList.toggle('is-checked', this.checked); }">
-                                <span class="oneclickformsync-slider"></span>
+                            <div class="oneclickformsync-provider-actions" style="display: flex; align-items: center; gap: 12px;">
+                                <a href="<?php echo esc_url(admin_url('admin.php?page=1-click-form-sync-guide&provider=wpforms')); ?>" onclick="event.stopPropagation();" class="fs-btn-secondary" style="padding: 5px 12px; font-size: 11px; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; font-weight: 600;" title="<?php esc_attr_e('View setup guide for WPForms', '1-click-form-sync'); ?>">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                                    <?php esc_html_e('Guide', '1-click-form-sync'); ?>
+                                </a>
+                                <div class="oneclickformsync-switch">
+                                    <input type="checkbox" name="enabled_providers[]" value="wpforms" <?php checked($isWpformsChecked); ?> onchange="if(window.oneclickformsyncToggleProvider){ window.oneclickformsyncToggleProvider(this, 'wpforms'); } else { this.closest('.oneclickformsync-provider-card').classList.toggle('is-checked', this.checked); }">
+                                    <span class="oneclickformsync-slider"></span>
+                                </div>
                             </div>
                         </label>
                     <?php endif; ?>
@@ -81,9 +93,15 @@ include __DIR__ . '/header.php';
                     ?>
                         <label class="oneclickformsync-provider-card <?php echo $isForminatorChecked ? 'is-checked' : ''; ?>">
                             <span class="oneclickformsync-provider-title"><?php esc_html_e('Forminator', '1-click-form-sync'); ?></span>
-                            <div class="oneclickformsync-switch">
-                                <input type="checkbox" name="enabled_providers[]" value="forminator" <?php checked($isForminatorChecked); ?> onchange="if(window.oneclickformsyncToggleProvider){ window.oneclickformsyncToggleProvider(this, 'forminator'); } else { this.closest('.oneclickformsync-provider-card').classList.toggle('is-checked', this.checked); }">
-                                <span class="oneclickformsync-slider"></span>
+                            <div class="oneclickformsync-provider-actions" style="display: flex; align-items: center; gap: 12px;">
+                                <a href="<?php echo esc_url(admin_url('admin.php?page=1-click-form-sync-guide&provider=forminator')); ?>" onclick="event.stopPropagation();" class="fs-btn-secondary" style="padding: 5px 12px; font-size: 11px; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; font-weight: 600;" title="<?php esc_attr_e('View setup guide for Forminator', '1-click-form-sync'); ?>">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                                    <?php esc_html_e('Guide', '1-click-form-sync'); ?>
+                                </a>
+                                <div class="oneclickformsync-switch">
+                                    <input type="checkbox" name="enabled_providers[]" value="forminator" <?php checked($isForminatorChecked); ?> onchange="if(window.oneclickformsyncToggleProvider){ window.oneclickformsyncToggleProvider(this, 'forminator'); } else { this.closest('.oneclickformsync-provider-card').classList.toggle('is-checked', this.checked); }">
+                                    <span class="oneclickformsync-slider"></span>
+                                </div>
                             </div>
                         </label>
                     <?php endif; ?>

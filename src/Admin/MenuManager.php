@@ -111,6 +111,15 @@ class MenuManager
         );
 
         add_submenu_page(
+            null,
+            __('Integration Guide', '1-click-form-sync'),
+            __('Integration Guide', '1-click-form-sync'),
+            $capability,
+            '1-click-form-sync-guide',
+            [$this->adminController, 'renderGuide']
+        );
+
+        add_submenu_page(
             '1-click-form-sync',
             __('System Status', '1-click-form-sync'),
             __('System Status', '1-click-form-sync'),
@@ -118,5 +127,31 @@ class MenuManager
             '1-click-form-sync-status',
             [$this->adminController, 'renderStatus']
         );
+
+        // Register submenu under Forminator main admin menu if Forminator is active and enabled.
+        $forminatorActive  = class_exists('Forminator') || class_exists('Forminator_API') || function_exists('forminator');
+        $enabledProviders  = get_option('oneclickformsync_enabled_form_providers', ['elementor', 'wpforms', 'forminator']);
+        $forminatorEnabled = is_array($enabledProviders) && in_array('forminator', $enabledProviders, true);
+
+        if ($forminatorActive && $forminatorEnabled) {
+            $forminatorParentSlug = 'forminator';
+            if (isset($GLOBALS['menu']) && is_array($GLOBALS['menu'])) {
+                foreach ($GLOBALS['menu'] as $menuItem) {
+                    if (isset($menuItem[2]) && strpos($menuItem[2], 'forminator') !== false) {
+                        $forminatorParentSlug = $menuItem[2];
+                        break;
+                    }
+                }
+            }
+
+            add_submenu_page(
+                $forminatorParentSlug,
+                __('Google Sheet', '1-click-form-sync'),
+                __('Google Sheet', '1-click-form-sync'),
+                $capability,
+                '1-click-form-sync-forminator',
+                [$this->adminController, 'renderForminatorSettings']
+            );
+        }
     }
 }

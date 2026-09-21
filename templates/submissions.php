@@ -21,12 +21,17 @@ include __DIR__ . '/header.php';
             </div>
             <div>
                 <h3 class="text-base font-bold text-slate-900 margin-0"><?php esc_html_e('Form Submissions', '1-click-form-sync'); ?></h3>
-                <p class="text-xs text-slate-500 margin-0"><?php esc_html_e('Captured form entry payloads and sync states', '1-click-form-sync'); ?></p>
+                <p class="text-xs text-slate-500 margin-0"><?php esc_html_e('Captured form entry payloads and real-time sync states', '1-click-form-sync'); ?></p>
             </div>
         </div>
-        <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
-            <?php printf(esc_html__('%d Recorded', '1-click-form-sync'), count($submissions)); ?>
-        </span>
+        <div class="flex items-center gap-3">
+            <button type="button" onclick="window.location.reload();" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer border-0" title="<?php esc_attr_e('Live Refresh Submissions', '1-click-form-sync'); ?>">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            </button>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+                <?php printf(esc_html__('%d Recorded', '1-click-form-sync'), count($submissions)); ?>
+            </span>
+        </div>
     </div>
 
     <!-- Table -->
@@ -54,12 +59,17 @@ include __DIR__ . '/header.php';
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
                             </div>
                             <p class="text-sm font-semibold text-slate-700 mb-1"><?php esc_html_e('No form submissions recorded yet.', '1-click-form-sync'); ?></p>
-                            <p class="text-xs text-slate-400 max-w-sm mx-auto"><?php esc_html_e('Submissions from your Elementor Pro forms and active form builders will appear here automatically.', '1-click-form-sync'); ?></p>
+                            <p class="text-xs text-slate-400 max-w-sm mx-auto"><?php esc_html_e('Submissions from your active form builders will appear here automatically.', '1-click-form-sync'); ?></p>
                         </td>
                     </tr>
-                <?php else : ?>
+                <?php else : 
+                    $hasQueuedOnScreen = false;
+                ?>
                     <?php foreach ($submissions as $sub) : ?>
                         <?php 
+                            if ($sub->getStatus() === 'queued') {
+                                $hasQueuedOnScreen = true;
+                            }
                             $payload = $sub->getPayload() ?: [];
                             $mainValue = SubmissionHelper::getMainFieldValue($payload);
                             $pageTitle = isset($payload['page_url']) ? SubmissionHelper::getPageTitleByUrl((string)$payload['page_url']) : '—';
@@ -81,17 +91,17 @@ include __DIR__ . '/header.php';
                             </td>
                             <td class="py-4 px-6 whitespace-nowrap">
                                 <?php if ($sub->getStatus() === 'success') : ?>
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                        <?php esc_html_e('Synced', '1-click-form-sync'); ?>
+                                        <?php esc_html_e('Success', '1-click-form-sync'); ?>
                                     </span>
                                 <?php elseif ($sub->getStatus() === 'queued') : ?>
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/60">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/60">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                                         <?php esc_html_e('Queued', '1-click-form-sync'); ?>
                                     </span>
                                 <?php else : ?>
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/60" title="<?php echo esc_attr($sub->getErrorMessage()); ?>">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/60" title="<?php echo esc_attr($sub->getErrorMessage()); ?>">
                                         <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
                                         <?php esc_html_e('Failed', '1-click-form-sync'); ?>
                                     </span>
@@ -110,10 +120,11 @@ include __DIR__ . '/header.php';
                                 <?php echo esc_html($formattedDate); ?>
                             </td>
                             <td class="py-4 px-6 whitespace-nowrap text-right">
-                                <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer border-0" onclick="oneclickformsyncShowSubmissionModal('<?php echo esc_js($sub->getId()); ?>');">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                    <?php esc_html_e('View Details', '1-click-form-sync'); ?>
-                                </button>
+                                <div class="flex items-center justify-end gap-2">
+                                    <button type="button" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer border-0 inline-flex items-center justify-center" onclick="oneclickformsyncShowSubmissionModal('<?php echo esc_js($sub->getId()); ?>');" title="<?php esc_attr_e('View Payload', '1-click-form-sync'); ?>">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -122,6 +133,15 @@ include __DIR__ . '/header.php';
         </table>
     </div>
 </div>
+
+<?php if (!empty($hasQueuedOnScreen)) : ?>
+<script>
+// Auto-refresh the submissions table in real-time when queued items are pending
+setTimeout(function() {
+    window.location.reload();
+}, 3500);
+</script>
+<?php endif; ?>
 
 <!-- Submission Payload Details Modal Overlays -->
 <?php if (!empty($submissions)) : ?>
@@ -175,6 +195,24 @@ include __DIR__ . '/header.php';
                                 <?php endif; ?>
                             </div>
                         </div>
+
+                        <!-- Failure Error Details Banner -->
+                        <?php if ($sub->getStatus() === 'failed' || !empty($sub->getErrorMessage())) : ?>
+                            <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 space-y-1">
+                                <div class="flex items-center gap-2 font-bold text-xs text-rose-900">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-rose-600"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                                    <span><?php esc_html_e('Sync Failure Reason:', '1-click-form-sync'); ?> <?php echo esc_html($sub->getErrorCode() ? '(' . $sub->getErrorCode() . ')' : ''); ?></span>
+                                </div>
+                                <div class="text-xs font-mono font-semibold text-rose-700 bg-white/70 p-2 rounded border border-rose-200/60 mt-1">
+                                    <?php echo esc_html($sub->getErrorMessage() ?: __('Unknown Google API error occurred.', '1-click-form-sync')); ?>
+                                </div>
+                                <?php if (str_contains(strtolower((string)$sub->getErrorMessage()), 'permission') || str_contains(strtolower((string)$sub->getErrorCode()), '403')) : ?>
+                                    <p class="text-[11px] text-rose-600 margin-0 pt-1">
+                                        💡 <strong>Fix:</strong> The connected Google Account does not have Edit access to this Google Sheet. Please open your Google Spreadsheet, click <strong>Share</strong>, and give Editor access to your connected Google email, or select the correct Google Account in Forminator Google Sheet settings.
+                                    </p>
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
 
                         <!-- Submitted Form Fields -->
                         <div>

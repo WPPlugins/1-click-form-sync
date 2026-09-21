@@ -60,7 +60,12 @@ class AutomaticFieldMapper implements MappingInterface
         ];
 
         foreach ($metaMappings as $settingKey => $meta) {
-            if (!empty($mappingSettings[$settingKey])) {
+            $isDefaultEnabled = in_array($settingKey, ['include_submission_date', 'include_page_url'], true);
+            if (isset($mappingSettings[$settingKey])) {
+                if (!empty($mappingSettings[$settingKey])) {
+                    $row[$meta['Header']] = $this->sanitizer->sanitize($meta['Value']);
+                }
+            } elseif ($isDefaultEnabled) {
                 $row[$meta['Header']] = $this->sanitizer->sanitize($meta['Value']);
             }
         }

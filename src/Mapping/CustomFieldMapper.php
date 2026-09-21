@@ -67,9 +67,15 @@ class CustomFieldMapper implements MappingInterface
                 }
             }
 
-            // Fallback to default value if empty.
+            // Fallback to special metadata tags (e.g. submission_date, page_url) or default value if empty.
             if ($value === null || $value === '') {
-                $value = $defaultValue;
+                $tagKey = '{' . trim($formFieldId, '{}') . '}';
+                $resolvedTag = $this->tagResolver->resolve($tagKey, $submission);
+                if ($resolvedTag !== $tagKey) {
+                    $value = $resolvedTag;
+                } else {
+                    $value = $defaultValue;
+                }
             }
 
             // Resolve special tag templates in string values.

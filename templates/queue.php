@@ -228,11 +228,11 @@ include __DIR__ . '/header.php';
                                     );
                                 ?>
                                 <div class="inline-flex items-center gap-2">
-                                    <a href="<?php echo esc_url($retryUrl); ?>" class="fs-btn-primary px-3 py-1.5 text-xs rounded-lg">
-                                        <?php esc_html_e('Retry Now', '1-click-form-sync'); ?>
+                                    <a href="<?php echo esc_url($retryUrl); ?>" class="p-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition inline-flex items-center justify-center border-0" title="<?php esc_attr_e('Retry Now', '1-click-form-sync'); ?>">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
                                     </a>
-                                    <a href="<?php echo esc_url($deleteUrl); ?>" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200/60 transition" onclick="return confirm('<?php esc_attr_e('Are you sure you want to delete this queue item?', '1-click-form-sync'); ?>');">
-                                        <?php esc_html_e('Delete', '1-click-form-sync'); ?>
+                                    <a href="<?php echo esc_url($deleteUrl); ?>" class="p-2 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200/60 transition inline-flex items-center justify-center" onclick="return confirm('<?php esc_attr_e('Are you sure you want to delete this queue item?', '1-click-form-sync'); ?>');" title="<?php esc_attr_e('Delete Queue Item', '1-click-form-sync'); ?>">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
                                     </a>
                                 </div>
                             </td>

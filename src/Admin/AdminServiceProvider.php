@@ -72,10 +72,10 @@ class AdminServiceProvider extends ServiceProvider
             return;
         }
 
-        // Hook menu registration.
+        // Hook menu registration at priority 9999 so parent menus (e.g. Forminator) are registered first.
         add_action('admin_menu', function () {
             $this->container->get(MenuManager::class)->registerMenus();
-        });
+        }, 9999);
 
         // Hook admin form actions processor.
         add_action('admin_init', function () {

@@ -11,6 +11,7 @@ if (!defined('ABSPATH')) {
 use OneClickFormSync\Core\ServiceProvider;
 use OneClickFormSync\Forms\Elementor\ElementorFormProvider;
 use OneClickFormSync\Forms\WPForms\WPFormsFormProvider;
+use OneClickFormSync\Forms\Forminator\ForminatorFormProvider;
 use OneClickFormSync\Mapping\ValueSanitizer;
 use OneClickFormSync\Mapping\SpecialTagResolver;
 use OneClickFormSync\Mapping\AutomaticFieldMapper;
@@ -72,6 +73,13 @@ class FormsServiceProvider extends ServiceProvider
                 $c->get(ConnectionRepositoryInterface::class)
             );
         });
+
+        $this->container->set(ForminatorFormProvider::class, function ($c) {
+            return new ForminatorFormProvider(
+                $c->get(QueueService::class),
+                $c->get(ConnectionRepositoryInterface::class)
+            );
+        });
     }
 
     /**
@@ -87,15 +95,18 @@ class FormsServiceProvider extends ServiceProvider
         // Register WPForms provider.
         $registry->register($this->container->get(WPFormsFormProvider::class));
 
+        // Register Forminator provider.
+        $registry->register($this->container->get(ForminatorFormProvider::class));
+
         // Hook to register custom third-party form providers.
         do_action('oneclickformsync_register_form_providers', $registry);
 
-        // Get user-configured enabled form provider IDs (defaults to elementor and wpforms if not set).
+        // Get user-configured enabled form provider IDs (defaults to elementor, wpforms, forminator if not set).
         $enabledProviders = get_option('oneclickformsync_enabled_form_providers', null);
         if ($enabledProviders === null) {
-            $enabledProviders = ['elementor', 'wpforms'];
+            $enabledProviders = ['elementor', 'wpforms', 'forminator'];
         }
-        $enabledProviders = is_array($enabledProviders) ? $enabledProviders : ['elementor', 'wpforms'];
+        $enabledProviders = is_array($enabledProviders) ? $enabledProviders : ['elementor', 'wpforms', 'forminator'];
 
         // Boot action listeners for active and allowed form providers.
         foreach ($registry->getAvailable() as $provider) {

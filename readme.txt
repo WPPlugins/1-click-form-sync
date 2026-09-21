@@ -1,11 +1,11 @@
 === 1 Click Form Sync for Elementor Forms, WPForms and Google Sheets ===
 Contributors: tajamalhussain
 Donate link: https://taj.fectodigital.com/
-Tags: gsheet connector, form sync, elementor, google sheets, wpforms
+Tags: gsheet connector, form sync, elementor, google sheets, 1 click form sync
 Requires at least: 5.8
 Tested up to: 7.1.1
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,9 @@ Yes. Credentials are encrypted using industry-standard AES-256-GCM / Libsodium e
 12. Live Google Sheet displaying real-time synced form submission entries with formatted headers.
 
 == Changelog ==
+
+= 1.0.6 =
+* Fix PHP version requirement check to PHP 7.4+ for compatibility across all environments.
 
 = 1.0.5 =
 * Added Allowed Form Integrations settings in Setup Wizard and Settings page to selectively enable or disable form builders.

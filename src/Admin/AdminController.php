@@ -123,17 +123,18 @@ class AdminController
             '1.0.0'
         );
 
-        // Register a client-side script that triggers queue processing in the background.
+        // Register a client-side script that triggers queue processing and instant provider toggling.
         wp_register_script('oneclickformsync-admin-js', false, ['jquery']);
         wp_enqueue_script('oneclickformsync-admin-js');
         
-        $nonce = wp_create_nonce('oneclickformsync_process_queue_ajax_nonce');
+        $queueNonce  = wp_create_nonce('oneclickformsync_process_queue_ajax_nonce');
+        $toggleNonce = wp_create_nonce('oneclickformsync_toggle_provider_ajax_nonce');
         $inlineJs = "
             jQuery(document).ready(function($) {
                 function triggerQueue() {
                     $.post(ajaxurl, {
                         action: 'oneclickformsync_process_queue_ajax',
-                        nonce: '{$nonce}'
+                        nonce: '{$queueNonce}'
                     }, function(response) {
                         if (response.success && response.data && response.data.processed > 0) {
                             window.location.reload();
@@ -142,6 +143,19 @@ class AdminController
                 }
                 triggerQueue();
                 setTimeout(triggerQueue, 22000);
+
+                window.oneclickformsyncToggleProvider = function(input, provider) {
+                    var \$card = $(input).closest('.oneclickformsync-provider-card');
+                    var isChecked = input.checked;
+                    \$card.toggleClass('is-checked', isChecked);
+                    
+                    $.post(ajaxurl, {
+                        action: 'oneclickformsync_toggle_provider_ajax',
+                        nonce: '{$toggleNonce}',
+                        provider: provider,
+                        enabled: isChecked ? 'true' : 'false'
+                    });
+                };
             });
         ";
         wp_add_inline_script('oneclickformsync-admin-js', $inlineJs);
@@ -289,6 +303,7 @@ class AdminController
 
         $elementorProActive = class_exists('ElementorPro\Plugin') || defined('ELEMENTOR_PRO_VERSION');
         $wpformsActive      = class_exists('WPForms\WPForms') || class_exists('WPForms_Lite') || function_exists('wpforms');
+        $forminatorActive   = class_exists('Forminator') || class_exists('Forminator_API') || function_exists('forminator');
 
         include dirname(__DIR__, 2) . '/templates/settings.php';
     }
@@ -377,5 +392,45 @@ class AdminController
     private function oauthManagerRedirectUriHelper(): string
     {
         return admin_url('admin-post.php?action=oneclickformsync_oauth_callback');
+    }
+
+    /**
+     * AJAX handler to toggle form provider on/off in real-time.
+     *
+     * @return void
+     */
+    public function handleToggleProviderAjax(): void
+    {
+        $nonce = sanitize_text_field($_POST['nonce'] ?? '');
+        if (!wp_verify_nonce($nonce, 'oneclickformsync_toggle_provider_ajax_nonce')) {
+            wp_send_json_error(['message' => 'Invalid nonce']);
+        }
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => 'Permission denied']);
+        }
+
+        $provider = sanitize_text_field($_POST['provider'] ?? '');
+        $enabled  = isset($_POST['enabled']) && ($_POST['enabled'] === 'true' || $_POST['enabled'] === '1');
+
+        if (empty($provider)) {
+            wp_send_json_error(['message' => 'Invalid provider']);
+        }
+
+        $currentEnabled = $this->settingsController->getEnabledFormProviders();
+
+        if ($enabled) {
+            if (!in_array($provider, $currentEnabled, true)) {
+                $currentEnabled[] = $provider;
+            }
+        } else {
+            $currentEnabled = array_values(array_filter($currentEnabled, function ($p) use ($provider) {
+                return $p !== $provider;
+            }));
+        }
+
+        update_option(SettingsController::ENABLED_PROVIDERS_OPTION, $currentEnabled);
+
+        wp_send_json_success(['enabled_providers' => $currentEnabled]);
     }
 }

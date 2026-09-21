@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 $activeTab = isset($_GET['page']) ? sanitize_text_field($_GET['page']) : '1-click-form-sync';
-$pluginVersion = defined('ONECLICKFORMSYNC_VERSION') ? ONECLICKFORMSYNC_VERSION : '1.0.5';
+$pluginVersion = defined('ONECLICKFORMSYNC_VERSION') ? ONECLICKFORMSYNC_VERSION : '1.0.6';
 ?>
 <script src="<?php echo esc_url(plugins_url('assets/js/tailwind.js', dirname(__DIR__) . '/1-click-form-sync.php')); ?>"></script>
 <script>

@@ -82,6 +82,11 @@ class AdminServiceProvider extends ServiceProvider
             $this->container->get(AdminController::class)->handleAdminActions();
         });
 
+        // Hook AJAX provider toggle action.
+        add_action('wp_ajax_oneclickformsync_toggle_provider_ajax', function () {
+            $this->container->get(AdminController::class)->handleToggleProviderAjax();
+        });
+
         // Enqueue plugin stylesheet on plugin pages.
         add_action('admin_enqueue_scripts', function (string $hook) {
             if (strpos($hook, '1-click-form-sync') !== false) {

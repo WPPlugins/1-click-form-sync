@@ -45,9 +45,9 @@ class SettingsController
     {
         $enabled = get_option(self::ENABLED_PROVIDERS_OPTION, null);
         if ($enabled === null) {
-            return ['elementor', 'wpforms'];
+            return ['elementor', 'wpforms', 'forminator'];
         }
-        return is_array($enabled) ? $enabled : ['elementor', 'wpforms'];
+        return is_array($enabled) ? $enabled : ['elementor', 'wpforms', 'forminator'];
     }
 
     /**

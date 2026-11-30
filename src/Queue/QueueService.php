@@ -234,6 +234,12 @@ class QueueService
 
             // Log background terminal failure.
             $this->logger->logBackgroundFailed($item, $errorCode, $errorMessage);
+
+            \OneClickFormSync\Alerts\AlertNotifier::syncFailed(
+                $item->getWorksheetName() . ' (' . $item->getSpreadsheetId() . ')',
+                (string)$errorCode,
+                (string)$errorMessage
+            );
         }
 
         return false;

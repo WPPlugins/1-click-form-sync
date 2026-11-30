@@ -8,6 +8,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use OneClickFormSync\Alerts\AlertNotifier;
+
 /**
  * Handles loading and saving Google OAuth credentials in WordPress options.
  */
@@ -57,7 +59,8 @@ class SettingsController
      */
     public function handleSaveSettings(): void
     {
-        if (!isset($_POST['oneclickformsync_save_settings'])) {
+        $isTest = isset($_POST['oneclickformsync_test_alert']);
+        if (!isset($_POST['oneclickformsync_save_settings']) && !$isTest) {
             return;
         }
 
@@ -80,6 +83,17 @@ class SettingsController
             update_option(self::ENABLED_PROVIDERS_OPTION, $enabledProviders);
         }
 
+        if (isset($_POST['alert_settings_submitted'])) {
+            $emails = AlertNotifier::parseEmails((string)wp_unslash($_POST['alert_emails'] ?? ''));
+            update_option(AlertNotifier::EMAILS_OPTION, implode(', ', $emails));
+            update_option(AlertNotifier::ENABLED_OPTION, !empty($_POST['alerts_enabled']) ? '1' : '0');
+        }
+
+        $redirectArgs = ['oneclickformsync_updated' => '1'];
+        if ($isTest) {
+            $redirectArgs['oneclickformsync_test_alert'] = AlertNotifier::sendTest() ? 'sent' : 'failed';
+        }
+
         $redirectUrl = menu_page_url('1-click-form-sync-settings', false);
         if (empty($redirectUrl)) {
             $redirectUrl = admin_url('admin.php?page=1-click-form-sync-settings');
@@ -88,7 +102,7 @@ class SettingsController
         // Redirect back to Settings page with success parameter.
         wp_safe_redirect(
             add_query_arg(
-                ['oneclickformsync_updated' => '1'],
+                $redirectArgs,
                 $redirectUrl
             )
         );

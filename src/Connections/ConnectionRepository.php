@@ -8,6 +8,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use OneClickFormSync\Alerts\AlertNotifier;
 use OneClickFormSync\Contracts\ConnectionRepositoryInterface;
 use OneClickFormSync\Contracts\EncryptionInterface;
 
@@ -97,11 +98,25 @@ class ConnectionRepository implements ConnectionRepositoryInterface
         );
 
         if ($exists) {
+            $previousStatus = (string)$wpdb->get_var(
+                $wpdb->prepare("SELECT status FROM {$this->tableName} WHERE id = %s", $connection->getId())
+            );
             $result = $wpdb->update(
                 $this->tableName,
                 $data,
                 ['id' => $connection->getId()]
             );
+
+            // Alert once when a connection goes from working to broken.
+            $broken = ['error', 'revoked'];
+            if ($result !== false
+                && in_array($connection->getStatus(), $broken, true)
+                && !in_array($previousStatus, $broken, true)
+                && $previousStatus !== 'pending_auth'
+            ) {
+                AlertNotifier::connectionFailed($connection);
+            }
+
             return $result !== false;
         } else {
             $data['created_at'] = current_time('mysql');

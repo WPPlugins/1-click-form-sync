@@ -48,6 +48,23 @@ include __DIR__ . '/header.php';
     </div>
 <?php endif; ?>
 
+<?php if (isset($_GET['oneclickformsync_refreshed'])) : ?>
+    <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs font-medium shadow-sm">
+        <strong class="font-bold text-emerald-900"><?php esc_html_e('Token refreshed!', '1-click-form-sync'); ?></strong>
+        <span><?php esc_html_e('The connection is working again. Failed submissions can be retried from the Retry Queue.', '1-click-form-sync'); ?></span>
+    </div>
+<?php endif; ?>
+
+<?php if (isset($_GET['oneclickformsync_refresh_failed'])) : ?>
+    <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-800 text-xs font-medium shadow-sm">
+        <strong class="font-bold text-rose-900"><?php esc_html_e('Refresh failed.', '1-click-form-sync'); ?></strong>
+        <span>
+            <?php echo esc_html(isset($_GET['oneclickformsync_oauth_msg']) ? sanitize_text_field(rawurldecode($_GET['oneclickformsync_oauth_msg'])) : ''); ?>
+            <?php esc_html_e('Click "Reconnect" to sign in to Google again — your form mappings are kept.', '1-click-form-sync'); ?>
+        </span>
+    </div>
+<?php endif; ?>
+
 <?php if (isset($_GET['oneclickformsync_deleted'])) : ?>
     <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs font-medium flex items-center justify-between shadow-sm">
         <div class="flex items-center gap-2.5">
@@ -159,6 +176,9 @@ include __DIR__ . '/header.php';
                                                 <?php esc_html_e('Error', '1-click-form-sync'); ?>
                                             </span>
                                         <?php endif; ?>
+                                        <?php if ($conn->getStatus() !== 'active' && $conn->getLastError()) : ?>
+                                            <div class="mt-1 text-[10px] text-rose-600 max-w-[220px] whitespace-normal leading-snug"><?php echo esc_html($conn->getLastError()); ?></div>
+                                        <?php endif; ?>
                                     </td>
                                     <td class="py-4 px-6 whitespace-nowrap text-slate-500 text-xs">
                                         <?php echo esc_html($conn->getLastSuccessAt() ?: __('Never synced', '1-click-form-sync')); ?>
@@ -170,10 +190,31 @@ include __DIR__ . '/header.php';
                                                 'oneclickformsync_delete_connection_action_' . $conn->getId()
                                             );
                                         ?>
+                                        <?php
+                                            $reconnectUrl = wp_nonce_url(
+                                                add_query_arg('oneclickformsync_reconnect', $conn->getId(), admin_url('admin.php?page=1-click-form-sync-connections')),
+                                                'oneclickformsync_reconnect_action_' . $conn->getId()
+                                            );
+                                            $refreshUrl = wp_nonce_url(
+                                                add_query_arg('oneclickformsync_refresh_connection', $conn->getId(), admin_url('admin.php?page=1-click-form-sync-connections')),
+                                                'oneclickformsync_refresh_connection_action_' . $conn->getId()
+                                            );
+                                            $needsFix = $conn->getStatus() !== 'active';
+                                        ?>
+                                        <div class="inline-flex items-center gap-2">
+                                        <a href="<?php echo esc_url($refreshUrl); ?>" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200 transition" title="<?php esc_attr_e('Get a new access token with the saved refresh token', '1-click-form-sync'); ?>">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                                            <?php esc_html_e('Refresh Token', '1-click-form-sync'); ?>
+                                        </a>
+                                        <a href="<?php echo esc_url($reconnectUrl); ?>" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition <?php echo $needsFix ? 'bg-indigo-600 text-white hover:bg-indigo-700 border border-indigo-600' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/60'; ?>" title="<?php esc_attr_e('Sign in to Google again. Form mappings stay the same.', '1-click-form-sync'); ?>">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                                            <?php esc_html_e('Reconnect', '1-click-form-sync'); ?>
+                                        </a>
                                         <a href="<?php echo esc_url($deleteUrl); ?>" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200/60 transition" onclick="return confirm('<?php esc_attr_e('Are you sure you want to disconnect this account?', '1-click-form-sync'); ?>');">
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
                                             <?php esc_html_e('Disconnect', '1-click-form-sync'); ?>
                                         </a>
+                                        </div>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

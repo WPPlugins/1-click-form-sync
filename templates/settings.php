@@ -119,6 +119,54 @@ include __DIR__ . '/header.php';
                 </div>
             </div>
 
+            <!-- Card: Error Alerts -->
+            <?php
+                $oneclickformsyncAlertEmails  = (string)get_option(\OneClickFormSync\Alerts\AlertNotifier::EMAILS_OPTION, '');
+                $oneclickformsyncAlertsOn     = \OneClickFormSync\Alerts\AlertNotifier::isEnabled();
+            ?>
+            <div class="oneclickformsync-card">
+                <h3 class="oneclickformsync-settings-section-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    <?php esc_html_e('Error Alerts', '1-click-form-sync'); ?>
+                </h3>
+
+                <?php if (isset($_GET['oneclickformsync_test_alert'])) : ?>
+                    <div style="margin-bottom: 16px; padding: 10px 14px; border-radius: 10px; font-size: 13px; <?php echo $_GET['oneclickformsync_test_alert'] === 'sent' ? 'background:#ecfdf5;color:#065f46;' : 'background:#fff1f2;color:#9f1239;'; ?>">
+                        <?php echo $_GET['oneclickformsync_test_alert'] === 'sent'
+                            ? esc_html__('Test alert sent. Check the inbox (and spam folder).', '1-click-form-sync')
+                            : esc_html__('Test alert could not be sent. Check the email addresses and that this site can send email.', '1-click-form-sync'); ?>
+                    </div>
+                <?php endif; ?>
+
+                <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 20px;">
+                    <?php esc_html_e('Get an email when a Google connection stops working (expired or revoked token) or a submission fails to sync after all retries. At most one email per problem per hour.', '1-click-form-sync'); ?>
+                </p>
+
+                <input type="hidden" name="alert_settings_submitted" value="1">
+
+                <div class="oneclickformsync-field-group">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                        <input type="checkbox" name="alerts_enabled" value="1" <?php checked($oneclickformsyncAlertsOn); ?>>
+                        <?php esc_html_e('Send error alerts by email', '1-click-form-sync'); ?>
+                    </label>
+                </div>
+
+                <div class="oneclickformsync-field-group">
+                    <label for="alert_emails"><?php esc_html_e('Send alerts to', '1-click-form-sync'); ?></label>
+                    <input type="text" name="alert_emails" id="alert_emails" class="oneclickformsync-input" value="<?php echo esc_attr($oneclickformsyncAlertEmails); ?>" placeholder="<?php echo esc_attr(get_option('admin_email')); ?>, team@example.com">
+                    <div class="oneclickformsync-field-hint"><?php esc_html_e('One or more emails, separated by commas. Leave empty to use the site admin email.', '1-click-form-sync'); ?></div>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end;">
+                    <button type="submit" name="oneclickformsync_test_alert" class="oneclickformsync-btn" style="padding: 8px 18px; font-size: 13px;">
+                        <?php esc_html_e('Save & Send Test Alert', '1-click-form-sync'); ?>
+                    </button>
+                </div>
+            </div>
+
             <!-- Card 2: Google API Credentials -->
             <div class="oneclickformsync-card">
                 <h3 class="oneclickformsync-settings-section-title">

@@ -61,6 +61,9 @@ class AdminController
         $isOneClickFormSyncAction = isset($_POST['oneclickformsync_save_settings']) 
             || isset($_POST['oneclickformsync_add_connection']) 
             || isset($_GET['oneclickformsync_delete_connection']) 
+            || isset($_GET['oneclickformsync_reconnect'])
+            || isset($_GET['oneclickformsync_refresh_connection'])
+            || isset($_POST['oneclickformsync_test_alert'])
             || isset($_GET['oneclickformsync_retry_item']) 
             || isset($_GET['oneclickformsync_delete_item'])
             || isset($_GET['oneclickformsync_clear_logs']);
@@ -87,6 +90,8 @@ class AdminController
         $this->settingsController->handleSaveSettings();
         $this->connectionController->handleAddConnection();
         $this->connectionController->handleDeleteConnection();
+        $this->connectionController->handleReconnect();
+        $this->connectionController->handleRefreshToken();
         $this->queueController->handleRetryItem();
         $this->queueController->handleDeleteItem();
 

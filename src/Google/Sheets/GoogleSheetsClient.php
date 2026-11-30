@@ -275,10 +275,16 @@ class GoogleSheetsClient implements SheetsClientInterface
             $message = $decodedBody['error']['message'] ?? 'API response code: ' . $code;
 
             if ($code === 401) {
-                $connection->setStatus('revoked');
-                $connection->setLastError($message);
-                $this->connectionRepository->save($connection);
-                $isRetryable = false; // Credential revokes are permanent.
+                // The cached access token was rejected. Drop it and try a fresh refresh right away:
+                // only mark the connection broken if Google refuses the refresh token too.
+                delete_transient('oneclickformsync_access_token_' . $connection->getId());
+                try {
+                    $this->oauthManager->refreshAccessToken($connection);
+                    $isRetryable = true; // Token refreshed — the queue retry will succeed.
+                } catch (GoogleAuthenticationException $e) {
+                    $message = $e->getMessage();
+                    $isRetryable = false;
+                }
             }
 
             return AppendResult::createFailure('api_error_' . $code, $message, $isRetryable);

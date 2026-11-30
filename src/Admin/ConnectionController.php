@@ -163,6 +163,94 @@ class ConnectionController
     }
 
     /**
+     * Re-authorize an existing connection (same ID, so every form mapping keeps working).
+     *
+     * @return void
+     */
+    public function handleReconnect(): void
+    {
+        if (!isset($_GET['oneclickformsync_reconnect'])) {
+            return;
+        }
+
+        $id = sanitize_text_field($_GET['oneclickformsync_reconnect']);
+        check_admin_referer('oneclickformsync_reconnect_action_' . $id);
+
+        if (!current_user_can('manage_options')) {
+            wp_die(esc_html__('You do not have permission to perform this action.', '1-click-form-sync'), 403);
+        }
+
+        $connection = $this->repository->find($id);
+        if (!$connection) {
+            $this->redirectToConnections(['oneclickformsync_oauth_error' => 'connection_not_found']);
+        }
+
+        delete_transient('oneclickformsync_access_token_' . $id);
+        $state = $this->stateManager->generateState($id);
+
+        if ($connection->getClientId()) {
+            // Custom credentials: use the current saved ones in case they were rotated.
+            $clientId     = (string)get_option(SettingsController::CLIENT_ID_OPTION) ?: $connection->getClientId();
+            $clientSecret = (string)get_option(SettingsController::CLIENT_SECRET_OPTION) ?: $connection->getClientSecret();
+            $connection->setClientId($clientId);
+            $connection->setClientSecret($clientSecret);
+            $this->repository->save($connection);
+            $authUrl = $this->oauthManager->getAuthorizationUrl($clientId, $state);
+        } else {
+            $authUrl = $this->oauthManager->getProxyAuthorizationUrl($state);
+        }
+
+        wp_redirect($authUrl);
+        exit;
+    }
+
+    /**
+     * Try to get a fresh access token with the stored refresh token, without leaving the page.
+     *
+     * @return void
+     */
+    public function handleRefreshToken(): void
+    {
+        if (!isset($_GET['oneclickformsync_refresh_connection'])) {
+            return;
+        }
+
+        $id = sanitize_text_field($_GET['oneclickformsync_refresh_connection']);
+        check_admin_referer('oneclickformsync_refresh_connection_action_' . $id);
+
+        if (!current_user_can('manage_options')) {
+            wp_die(esc_html__('You do not have permission to perform this action.', '1-click-form-sync'), 403);
+        }
+
+        $connection = $this->repository->find($id);
+        if (!$connection) {
+            $this->redirectToConnections(['oneclickformsync_oauth_error' => 'connection_not_found']);
+        }
+
+        delete_transient('oneclickformsync_access_token_' . $id);
+
+        try {
+            $this->oauthManager->refreshAccessToken($connection);
+            $this->redirectToConnections(['oneclickformsync_refreshed' => '1']);
+        } catch (\Exception $e) {
+            $this->redirectToConnections([
+                'oneclickformsync_refresh_failed' => '1',
+                'oneclickformsync_oauth_msg'      => rawurlencode(substr($e->getMessage(), 0, 200)),
+            ]);
+        }
+    }
+
+    /**
+     * @param array $args
+     * @return never
+     */
+    private function redirectToConnections(array $args): void
+    {
+        wp_safe_redirect(add_query_arg($args, admin_url('admin.php?page=1-click-form-sync-connections')));
+        exit;
+    }
+
+    /**
      * Test connection credentials.
      *
      * @param string $connectionId

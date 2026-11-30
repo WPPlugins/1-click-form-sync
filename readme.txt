@@ -5,7 +5,7 @@ Tags: gsheet connector, form sync, elementor, google sheets, 1 click form sync
 Requires at least: 5.8
 Tested up to: 7.1.1
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,9 @@ Yes. Credentials are encrypted using industry-standard AES-256-GCM / Libsodium e
 12. Live Google Sheet displaying real-time synced form submission entries with formatted headers.
 
 == Changelog ==
+
+= 1.0.9 =
+* Reconnect button now shows right under a connection's error, and action buttons stack so they are never pushed off-screen.
 
 = 1.0.8 =
 * Added Reconnect button: re-authorize a broken Google connection while keeping all form mappings.

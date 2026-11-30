@@ -146,6 +146,17 @@ include __DIR__ . '/header.php';
                             </tr>
                         <?php else : ?>
                             <?php foreach ($connections as $conn) : ?>
+                                <?php
+                                    $reconnectUrl = wp_nonce_url(
+                                        add_query_arg('oneclickformsync_reconnect', $conn->getId(), admin_url('admin.php?page=1-click-form-sync-connections')),
+                                        'oneclickformsync_reconnect_action_' . $conn->getId()
+                                    );
+                                    $refreshUrl = wp_nonce_url(
+                                        add_query_arg('oneclickformsync_refresh_connection', $conn->getId(), admin_url('admin.php?page=1-click-form-sync-connections')),
+                                        'oneclickformsync_refresh_connection_action_' . $conn->getId()
+                                    );
+                                    $needsFix = $conn->getStatus() !== 'active';
+                                ?>
                                 <tr class="hover:bg-slate-50/80 transition">
                                     <td class="py-4 px-6 whitespace-nowrap">
                                         <div class="font-bold text-slate-900 text-xs"><?php echo esc_html($conn->getName()); ?></div>
@@ -179,29 +190,23 @@ include __DIR__ . '/header.php';
                                         <?php if ($conn->getStatus() !== 'active' && $conn->getLastError()) : ?>
                                             <div class="mt-1 text-[10px] text-rose-600 max-w-[220px] whitespace-normal leading-snug"><?php echo esc_html($conn->getLastError()); ?></div>
                                         <?php endif; ?>
+                                        <?php if ($needsFix) : ?>
+                                            <a href="<?php echo esc_url($reconnectUrl); ?>" class="mt-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 hover:text-white transition">
+                                                <?php esc_html_e('Reconnect', '1-click-form-sync'); ?>
+                                            </a>
+                                        <?php endif; ?>
                                     </td>
                                     <td class="py-4 px-6 whitespace-nowrap text-slate-500 text-xs">
                                         <?php echo esc_html($conn->getLastSuccessAt() ?: __('Never synced', '1-click-form-sync')); ?>
                                     </td>
-                                    <td class="py-4 px-6 whitespace-nowrap text-right">
+                                    <td class="py-4 px-6 text-right align-top">
                                         <?php 
                                             $deleteUrl = wp_nonce_url(
                                                 add_query_arg('oneclickformsync_delete_connection', $conn->getId(), admin_url('admin.php?page=1-click-form-sync-connections')),
                                                 'oneclickformsync_delete_connection_action_' . $conn->getId()
                                             );
                                         ?>
-                                        <?php
-                                            $reconnectUrl = wp_nonce_url(
-                                                add_query_arg('oneclickformsync_reconnect', $conn->getId(), admin_url('admin.php?page=1-click-form-sync-connections')),
-                                                'oneclickformsync_reconnect_action_' . $conn->getId()
-                                            );
-                                            $refreshUrl = wp_nonce_url(
-                                                add_query_arg('oneclickformsync_refresh_connection', $conn->getId(), admin_url('admin.php?page=1-click-form-sync-connections')),
-                                                'oneclickformsync_refresh_connection_action_' . $conn->getId()
-                                            );
-                                            $needsFix = $conn->getStatus() !== 'active';
-                                        ?>
-                                        <div class="inline-flex items-center gap-2">
+                                        <div class="flex flex-col items-end gap-2">
                                         <a href="<?php echo esc_url($refreshUrl); ?>" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200 transition" title="<?php esc_attr_e('Get a new access token with the saved refresh token', '1-click-form-sync'); ?>">
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
                                             <?php esc_html_e('Refresh Token', '1-click-form-sync'); ?>

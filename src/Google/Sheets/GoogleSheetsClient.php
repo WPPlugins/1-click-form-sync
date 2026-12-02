@@ -13,6 +13,7 @@ use OneClickFormSync\Contracts\SheetsClientInterface;
 use OneClickFormSync\Contracts\ConnectionRepositoryInterface;
 use OneClickFormSync\Google\OAuth\OAuthManager;
 use OneClickFormSync\Google\Exceptions\GoogleAuthenticationException;
+use OneClickFormSync\Google\Exceptions\GoogleNetworkException;
 use OneClickFormSync\Google\Exceptions\GoogleRateLimitException;
 use OneClickFormSync\Google\Exceptions\PermissionDeniedException;
 use OneClickFormSync\Google\Exceptions\SpreadsheetNotFoundException;
@@ -297,6 +298,8 @@ class GoogleSheetsClient implements SheetsClientInterface
             return AppendResult::createFailure('spreadsheet_not_found', $e->getMessage(), false);
         } catch (WorksheetNotFoundException $e) {
             return AppendResult::createFailure('worksheet_not_found', $e->getMessage(), false);
+        } catch (GoogleNetworkException $e) {
+            return AppendResult::createFailure('network_error', $e->getMessage(), true);
         } catch (GoogleAuthenticationException $e) {
             return AppendResult::createFailure('auth_failed', $e->getMessage(), false);
         } catch (Exception $e) {

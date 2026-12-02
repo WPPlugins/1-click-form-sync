@@ -1,15 +1,15 @@
 === 1 Click Form Sync for Elementor Forms, WPForms and Google Sheets ===
 Contributors: tajamalhussain
 Donate link: https://taj.fectodigital.com/
-Tags: gsheet connector, form sync, elementor, google sheets, 1 click form sync
+Tags: google sheets, elementor, wpforms, gsheet, one-click
 Requires at least: 5.8
 Tested up to: 7.1.1
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Sync Elementor Pro Forms, WPForms & Gravity Forms to Google Sheets with 1-click OAuth, smart field mapping, and background retry queue.
+1 click GSheet connector: sync Elementor Pro Forms, WPForms & Forminator to Google Sheets with smart field mapping and a retry queue.
 
 == Description ==
 
@@ -78,6 +78,10 @@ Yes. Credentials are encrypted using industry-standard AES-256-GCM / Libsodium e
 12. Live Google Sheet displaying real-time synced form submission entries with formatted headers.
 
 == Changelog ==
+
+= 1.0.10 =
+* A timeout or temporary server error while renewing the Google token no longer fails the submission: it is retried automatically.
+* Token renewal now waits up to 30 seconds and retries once on timeouts.
 
 = 1.0.9 =
 * Reconnect button now shows right under a connection's error, and action buttons stack so they are never pushed off-screen.

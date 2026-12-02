@@ -12,6 +12,7 @@ use Exception;
 use OneClickFormSync\Connections\Connection;
 use OneClickFormSync\Contracts\ConnectionRepositoryInterface;
 use OneClickFormSync\Google\Exceptions\GoogleAuthenticationException;
+use OneClickFormSync\Google\Exceptions\GoogleNetworkException;
 
 /**
  * Handles Google OAuth token exchange and refreshing.
@@ -188,29 +189,16 @@ class OAuthManager
             throw new GoogleAuthenticationException('Connection does not have a refresh token.');
         }
 
-        if (!$connection->getClientId()) {
-            // Refresh token via the self-hosted proxy
-            $response = wp_remote_post('https://auth-gsheet.fectodigital.com/refresh.php', [
-                'body' => [
-                    'refresh_token' => $connection->getRefreshToken(),
-                ],
-                'timeout' => 15,
-            ]);
-        } else {
-            // Refresh token directly using local custom credentials
-            $response = wp_remote_post('https://oauth2.googleapis.com/token', [
-                'body' => [
-                    'refresh_token' => $connection->getRefreshToken(),
-                    'client_id'     => $connection->getClientId(),
-                    'client_secret' => $connection->getClientSecret(),
-                    'grant_type'    => 'refresh_token',
-                ],
-                'timeout' => 15,
-            ]);
-        }
+        $response = $this->postRefreshRequest($connection);
 
+        // Network trouble or a temporary server error: not the connection's fault. Leave its
+        // status alone and let the queue retry the submission later.
         if (is_wp_error($response)) {
-            throw new GoogleAuthenticationException(esc_html($response->get_error_message()));
+            throw new GoogleNetworkException(esc_html('Token refresh could not reach Google: ' . $response->get_error_message()));
+        }
+        $httpCode = (int)wp_remote_retrieve_response_code($response);
+        if ($httpCode >= 500 || $httpCode === 429) {
+            throw new GoogleNetworkException(esc_html('Token refresh temporarily unavailable (HTTP ' . $httpCode . ').'));
         }
 
         $body = json_decode(wp_remote_retrieve_body($response), true);
@@ -250,6 +238,44 @@ class OAuthManager
         $this->repository->save($connection);
 
         return $accessToken;
+    }
+
+    /**
+     * POST the refresh request (proxy or direct), with one quick retry on timeouts / 5xx.
+     *
+     * @param Connection $connection
+     * @return array|\WP_Error
+     */
+    private function postRefreshRequest(Connection $connection)
+    {
+        if (!$connection->getClientId()) {
+            // Refresh token via the self-hosted proxy
+            $url  = 'https://auth-gsheet.fectodigital.com/refresh.php';
+            $body = ['refresh_token' => $connection->getRefreshToken()];
+        } else {
+            // Refresh token directly using local custom credentials
+            $url  = 'https://oauth2.googleapis.com/token';
+            $body = [
+                'refresh_token' => $connection->getRefreshToken(),
+                'client_id'     => $connection->getClientId(),
+                'client_secret' => $connection->getClientSecret(),
+                'grant_type'    => 'refresh_token',
+            ];
+        }
+
+        $response = null;
+        for ($attempt = 1; $attempt <= 2; $attempt++) {
+            $response = wp_remote_post($url, ['body' => $body, 'timeout' => 30]);
+            $code = is_wp_error($response) ? 0 : (int)wp_remote_retrieve_response_code($response);
+            if (!is_wp_error($response) && $code < 500) {
+                break;
+            }
+            if ($attempt === 1) {
+                sleep(2);
+            }
+        }
+
+        return $response;
     }
 
     /**
